@@ -1,0 +1,48 @@
+# Builds and publishes junctions.co.in.
+# Runs on every push to main, and three times around midnight IST so the
+# next day's puzzle is live at 00:00 (each run is safe to repeat).
+name: Deploy Junction
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 17 * * *"   # 22:30 IST
+    - cron: "0 18 * * *"   # 23:30 IST
+    - cron: "0 19 * * *"   # 00:30 IST (backup)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build site
+        run: |
+          mkdir -p _site
+          cp index.html CNAME _site/
+      - name: Release puzzles up to today
+        env:
+          BANK_KEY: ${{ secrets.BANK_KEY }}
+        run: node tools/release.mjs _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

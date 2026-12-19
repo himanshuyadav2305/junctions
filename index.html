@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junction</title>
+<meta name="claude:search" content="Junction is a daily Indian word-grouping puzzle styled like a railway station signboard. Sixteen ticket-shaped tiles hide four groups; each group solved couples a General, Sleeper, AC 3 Tier or First Class coach to a named daily train and moves it one station along a real Indian rail route, scored in kilometres. Players keep a daily streak, earn traveller titles and browse a journey log of past days. Similar to Connections and Krillion-style daily games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171b);--ink:light-dark(#16181c,#eef0f3);--mute:light-dark(#5b6068,#a3a9b2);--tk:light-dark(#f1e3bf,#4a3f2c);--tkh:light-dark(#ead7a8,#574a34);--tkink:light-dark(#2a2418,#fff3d6);--sign:#f7c600;--c0:#e07a1c;--c1:#2f8f52;--c2:#2f6cc8;--c3:#a82234;--line:light-dark(#e2ddd0,#2c3037);--rail:light-dark(#3a3d42,#8a9099)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sign);color:#111;border-block:6px solid #111;padding:18px 0 14px}
+.board{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.board h1{font-size:clamp(44px,11vw,72px);font-weight:900;font-stretch:112%;letter-spacing:.01em}
+.meta{font-family:Archivo,sans-serif;font-weight:700;font-stretch:80%;font-size:17px;text-align:right}
+.meta b{display:block;font-size:26px;font-weight:900}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:2px solid #111;font-size:15px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:baseline;gap:6px;background:#111;color:var(--sign);border-radius:999px;padding:4px 14px;font-family:Archivo,sans-serif;font-weight:800;font-stretch:85%}
+.pill b{font-size:22px}
+.pill.lite{background:transparent;color:#111;border:2px solid #111}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who button{min-height:40px;border-radius:999px;border:2px solid #111;background:#111;color:var(--sign);padding:0 16px;font-weight:600;font-size:15px}
+.who button.ghost{background:transparent;color:#111}
+</style>
+<header>
+  <div class="wrap">
+    <div class="board">
+      <h1>JUNCTION</h1>
+      <div class="meta"><b id="dt"></b><span id="lvl"></span></div>
+    </div>
+    <div class="acct hide" id="acct">
+      <div class="pills"><span class="pill"><b id="stk">0</b> <span id="stkT">days</span></span><span class="pill lite"><b id="tkm">0</b> km travelled</span></div>
+      <div class="who" id="who"><span id="whoT"></span><button id="sign">Sign in</button></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.route{padding-top:20px;padding-bottom:4px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.rhead h2{font-size:clamp(22px,5vw,28px);font-weight:800;font-stretch:90%}
+.tname{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.rhead>span{font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
+.line{position:relative;height:66px;margin:0 26px 30px}
+.track{position:absolute;left:0;right:0;top:34px;height:6px;background:repeating-linear-gradient(90deg,var(--rail) 0 10px,transparent 10px 14px);border-radius:3px}
+.done{position:absolute;left:0;top:34px;height:6px;background:var(--ink);border-radius:3px;transition:width .6s}
+.stn{position:absolute;top:28px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:4px solid var(--rail)}
+.stn.on{border-color:var(--ink);background:var(--sign)}
+.stn span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;color:var(--mute)}
+.stn.on span{color:var(--ink)}
+.stn:first-of-type span{left:0;transform:none}.stn:last-of-type span{left:auto;right:0;transform:none}
+.eng{position:absolute;top:0;width:58px;margin-left:-29px;transition:left .6s}
+.how{color:var(--mute);font-size:15px;margin:0 0 12px}
+.wait{grid-column:1/-1;margin:24px 0;padding:22px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--mute);font-size:16px}
+</style>
+<section class="wrap route">
+  <div class="rhead"><div><small class="tname" id="tname"></small><h2 id="rname"></h2></div><span id="km">0 km</span></div>
+  <div class="line" id="line"></div>
+  <p class="how" id="how">Tap 4 tickets that belong together. Each right group couples a coach and moves your train one station. A wrong guess turns a signal red and makes you 15 minutes late. 4 red signals and the train stops.</p>
+</section>
+
+<style>
+main{padding-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+.tile{position:relative;aspect-ratio:1.45;border:0;border-radius:5px;background:var(--tk);color:var(--tkink);font-family:Archivo,sans-serif;font-weight:800;font-stretch:72%;font-size:clamp(14px,4.1vw,19px);text-transform:uppercase;line-height:1.05;padding:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .12s,background .12s;user-select:none;-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
+.tile::after{content:"";position:absolute;inset:4px 9px;border:1.5px dashed currentColor;opacity:.28;border-radius:3px;pointer-events:none}
+.tile:hover{background:var(--tkh)}
+.tile.on{background:#111;color:var(--sign);transform:rotate(-2deg)}
+.tile.on::before{content:"";position:absolute;top:7px;right:13px;width:9px;height:9px;border-radius:50%;background:var(--bg)}
+.tile.sm{font-size:clamp(13px,3.3vw,16px);font-stretch:64%}
+.tile.xs{font-size:13px;font-stretch:62%;letter-spacing:-.02em;padding:6px 7px}
+@media(max-width:400px){.wrap{padding:0 12px}.grid{gap:10px 6px}}
+.tile.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.coach{grid-column:1/-1;position:relative;border-radius:12px 12px 6px 6px;color:#fff;padding:10px 12px 12px;margin-bottom:12px;animation:roll .45s ease-out}
+.coach::before,.coach::after{content:"";position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:#1b1d21;border:3px solid light-dark(#fff,#15171b)}
+.coach::before{left:14%}.coach::after{right:14%}
+.coach .top{display:flex;justify-content:space-between;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
+.coach h3{font-size:18px;font-weight:800;font-stretch:90%}
+.coach small{font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.coach em{font-style:normal;font-family:Archivo,sans-serif;font-weight:900;background:#fff;color:#16181c;border-radius:4px;padding:0 6px;font-size:14px}
+.win{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.win span{background:rgba(255,255,255,.92);color:#16181c;border-radius:4px;padding:4px 2px;text-align:center;font-family:Archivo,sans-serif;font-weight:700;font-stretch:72%;font-size:14px;text-transform:uppercase;overflow-wrap:anywhere}
+.coach.rev{opacity:.8}
+@keyframes roll{from{transform:translateX(-30px);opacity:0}}
+.sig{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 12px;color:var(--mute);font-size:15px}
+.lamp{width:16px;height:16px;border-radius:50%;background:#2fae5a;box-shadow:0 0 0 3px light-dark(#1d2024,#000)}
+.lamp.out{background:#d33a2c}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}
+.bar2 .sig{margin:0}
+.mini{min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.mini:disabled{opacity:.4;cursor:default}
+.couple{display:block;width:100%;min-height:58px;margin-top:14px;background:var(--sign);color:#111;border:3px solid #111;border-radius:10px;font-family:Archivo,sans-serif;font-weight:900;font-stretch:95%;font-size:21px;transition:transform .1s}
+.couple:not(:disabled):active{transform:translateY(2px)}
+.couple.flash,.couple.flash:disabled{background:#111;color:var(--sign);border-color:#111;font-weight:800}
+.couple.flash{display:flex;align-items:center;justify-content:center;gap:10px}
+.couple:disabled{background:var(--tk);color:var(--tkink);border-color:transparent;font-weight:700;cursor:default}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.go{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:var(--sign);padding:8px 16px;border-radius:999px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:92vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1}
+.toast{display:inline-flex;align-items:center;gap:8px}
+.dots{display:inline-flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sign)}.dots i.on{background:var(--sign)}
+</style>
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div id="play">
+    <div class="bar2">
+      <button class="mini" id="shuf">Shuffle</button>
+      <div class="sig"><span>Signals</span><span id="lamps" style="display:flex;gap:8px"></span></div>
+      <button class="mini" id="clr">Clear</button>
+    </div>
+    <button class="couple" id="sub" disabled>Pick 4 tickets</button>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+#res{display:none;border-top:6px solid #111;background:var(--sign);color:#111;padding:28px 0 32px}
+#res small{font-weight:600;font-size:15px}
+.tkt{position:relative;margin:0 0 26px;padding:18px 20px 16px;border-radius:14px;background:#fff7e3;color:#1b1608;border:3px solid #111;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.tkt.gold{background:linear-gradient(130deg,#fbe7a0 0%,#e2b43d 38%,#fff0b8 58%,#d4a232 82%,#f6dc8a 100%)}
+.tkt::before,.tkt::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--sign);border:3px solid #111}
+.tkt::before{left:-13px;clip-path:inset(0 0 0 50%)}.tkt::after{right:-13px;clip-path:inset(0 50% 0 0)}
+.tkt .th{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-family:Archivo,sans-serif;font-weight:800;font-stretch:85%;font-size:15px}
+.tkt .th b{font-weight:900;font-size:18px;font-stretch:110%;letter-spacing:.04em}
+.tkt h3{font-size:clamp(30px,8vw,40px);font-weight:900;font-stretch:108%;margin:10px 0 2px}
+.tkt .rt{font-size:15px;font-weight:600}
+.tkt svg{display:block;width:100%;height:auto;margin:14px 0 10px}
+.tkt .tf{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed rgba(0,0,0,.35);padding-top:10px}
+.tkt .tf b{font-family:Archivo,sans-serif;font-size:30px;font-weight:900;line-height:1}
+.tkt .tf b span{font-size:16px}
+.tkt .lm{display:flex;gap:6px}.tkt .lm i{width:13px;height:13px;border-radius:50%;background:#2fae5a;border:2px solid #111}.tkt .lm i.out{background:#d33a2c}
+.tkt .site{font-size:13px;font-weight:600;margin-top:8px;text-align:right}
+#res h2{font-size:clamp(34px,8vw,48px);font-weight:900;margin-top:2px}
+.big{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(56px,15vw,88px);line-height:1;margin:14px 0 4px}
+.big span{font-size:.4em}
+#res .sub{margin:0 0 18px;font-size:16px}
+.strk{display:flex;align-items:center;gap:14px;background:#111;color:var(--sign);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.strk b{font-family:Archivo,sans-serif;font-size:44px;font-weight:900;line-height:1}
+.strk p{margin:0;color:#fff;font-size:15px}
+.rankup{margin:0 0 16px;font-size:15px}
+.rankup b{font-family:Archivo,sans-serif;font-size:18px}
+#res .btn{border-color:#111;color:#111}
+#res .btn.go{background:#111;color:var(--sign)}
+.wa{background:#1c8d4e!important;border-color:#1c8d4e!important;color:#fff!important}
+.tmrw{margin-top:18px;padding:14px 16px;border:2px solid #111;border-radius:12px;background:rgba(255,255,255,.5)}
+.tmrw small{display:block}
+.tmrw b{display:block;font-family:Archivo,sans-serif;font-size:22px;font-weight:900;margin:2px 0}
+.tmrw span{font-size:15px}
+.nudge{margin-top:16px;padding:12px 14px;border:2px dashed #111;border-radius:8px;font-size:15px}
+.nudge button{margin-left:6px;min-height:40px;border-radius:999px;border:0;background:#111;color:var(--sign);padding:0 14px;font-weight:600}
+</style>
+<section id="res">
+  <div class="wrap">
+    <div class="tkt" id="tkt"></div>
+    <small id="rsm"></small>
+    <h2 id="rt"></h2>
+    <div class="big" id="rkm"></div>
+    <p class="sub" id="rs"></p>
+    <div class="strk"><b id="rstk">0</b><p id="rstkT"></p></div>
+    <p class="rankup" id="rrank"></p>
+    <div class="ctl" style="justify-content:flex-start">
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <button class="btn go" id="copy">Copy result</button>
+    </div>
+    <div class="tmrw" id="tmrw"></div>
+    <div class="nudge hide" id="nudge">You've built a streak. Sign in so you never lose it if you change phones or clear your browser.<button id="sign2">Sign in</button></div>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:26px 0 44px}
+footer h3{font-size:24px;font-weight:800;font-stretch:90%}
+.lsum{color:var(--mute);font-size:15px;margin:4px 0 14px}
+.log{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:3.4em minmax(0,1fr) minmax(0,auto);gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:transparent;text-align:left;width:100%}
+.row.cur{border-color:var(--ink)}
+.row .no{font-family:Archivo,sans-serif;font-weight:900;font-size:26px;text-align:center;line-height:1}
+.row .no small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.row .mid b{display:block;font-size:15px}
+.row .mid span{font-size:13px;color:var(--mute)}
+.row .r{font-family:Archivo,sans-serif;font-weight:800;font-size:18px;text-align:right}
+.row .r small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:13px;color:var(--mute);line-height:1.3}
+.row .r.w{color:var(--c1)}.row .r.l{color:var(--c3)}
+@media(max-width:480px){.row{grid-template-columns:3.4em minmax(0,1fr)}.row .r{grid-column:2;text-align:left}}
+.fine{color:var(--mute);font-size:14px;margin-top:16px}
+</style>
+<footer class="hide" id="foot">
+  <div class="wrap">
+    <h3>Your journey log</h3>
+    <p class="lsum" id="lsum"></p>
+    <div class="log" id="log"></div>
+    <p class="fine">A new train leaves every midnight. Finish the day's puzzle, win or lose, to keep your streak. Mondays are easy routes and they get tougher through the week.</p>
+  </div>
+</footer>
+
+<style>
+.sitefoot{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+.sitefoot details{border-bottom:1px solid var(--line);padding:10px 0}
+.sitefoot summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:28px;list-style-position:inside}
+.sitefoot p{margin:8px 0 2px}
+.sitefoot a{color:inherit}
+.sitefoot .opt{margin-top:10px;min-height:40px;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:transparent;font-weight:600}
+.sitefoot .made{margin-top:14px}
+</style>
+<div class="sitefoot">
+  <div class="wrap">
+    <details><summary>About Junction</summary>
+      <p>Junction is a daily Indian word puzzle. Find four groups of four among 16 tickets. Every right group couples a coach (General, Sleeper, AC 3 Tier, First Class) and moves your train one station. A wrong guess is a red signal and makes you 15 minutes late. Finish with no red signals to earn a Golden Ticket. A new train leaves every midnight, and Mondays are the easiest routes.</p>
+    </details>
+    <details><summary>Contact</summary>
+      <p>Ideas, puzzle suggestions or a group you think was unfair? Write to <a href="mailto:hello@junctions.co.in">hello@junctions.co.in</a>.</p>
+    </details>
+    <details><summary>Privacy</summary>
+      <p>Your progress, streak and Golden Tickets are saved only in this browser on your device.</p>
+      <p>To improve the puzzles we count anonymous plays with GoatCounter: for example how many people finished today, which group was hardest, and your rough location, device and browser type. We use no cookies, collect no names, numbers or contacts, and never sell data.</p>
+      <button class="opt" id="optBtn">Don't count my plays</button>
+    </details>
+    <p class="made">© 2026 Junction · Made in India</p>
+  </div>
+</div>
+
+<script>
+{
+let P=[],NEXT=null; // released puzzles arrive from days.json (see tools/release.mjs)
+const K=[["General",150,"🟧","GS"],["Sleeper",200,"🟩","S1"],["AC 3 Tier",250,"🟦","B1"],["First Class",400,"🟥","H1"]];
+const LV=["Toughest route","Easy route","Easy route","Medium route","Medium route","Hard route","Hard route"]; // by weekday, Sun..Sat
+const canSign=!!window.claude?.use;
+const SITE=!window.claude&&/^https?:$/.test(location.protocol)?location.host:"";
+/* ---------- anonymous analytics (GoatCounter: no cookies, no personal data) ---------- */
+const GC="https://junctions.goatcounter.com/count",OPT="junction-noanalytics";
+const optedOut=()=>{try{return localStorage.getItem(OPT)==="1"}catch(e){return false}};
+const evq=[];
+function ev(path){if(optedOut()||!SITE)return;const go=()=>window.goatcounter.count({path,title:path,event:true});window.goatcounter?.count?go():evq.push(go)}
+function gcLoad(){if(optedOut()||!SITE||gcLoad.done)return;gcLoad.done=1;const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter=GC;sc.onload=()=>{evq.splice(0).forEach(f=>{try{f()}catch(e){}})};document.head.appendChild(sc)}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const KEY=n=>"junction-v5-"+n;
+const startDay=new Date(2026,11,19); // Day 1 = Sat 19 Dec 2026; each day after uses the next puzzle
+const todayD=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dayNum=Math.max(0,Math.round((todayD()-startDay)/864e5));
+const todayPlat=dayNum+1;
+const puz=n=>P[n-1];
+const groupOf=(n,w)=>puz(n).g.findIndex(g=>g[1].includes(w));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dateOf=n=>{const d=new Date(startDay);d.setDate(d.getDate()+n-1);return d};
+const fmt=(n,o)=>dateOf(n).toLocaleDateString("en-IN",o);
+const lvl=n=>LV[dateOf(n).getDay()];
+const kmOf=s=>s.found.reduce((a,i)=>a+K[i][1],0);
+const lateOf=s=>s.miss*15; // each red signal holds the train 15 minutes
+const statusOf=(s,p)=>s.won?(s.miss?`${lateOf(s)} min late`:"On time"):s.found.length?"Stopped at "+p.r[s.found.length]:"Didn't leave "+p.r[0];
+const fk=x=>x.toLocaleString("en-IN");
+const ENG='<svg class="eng" id="eng" viewBox="0 0 58 34" aria-hidden="true"><rect x="2" y="6" width="40" height="20" rx="4" fill="#a82234"/><rect x="2" y="16" width="40" height="3" fill="#f7c600"/><rect x="30" y="2" width="14" height="24" rx="3" fill="#7d1726"/><rect x="33" y="6" width="8" height="7" rx="1.5" fill="#cfe6ff"/><rect x="7" y="9" width="7" height="5" rx="1" fill="#cfe6ff"/><rect x="17" y="9" width="7" height="5" rx="1" fill="#cfe6ff"/><path d="M44 12h8l4 14H44z" fill="#7d1726"/><circle cx="12" cy="28" r="4.5" fill="#1b1d21"/><circle cx="34" cy="28" r="4.5" fill="#1b1d21"/><circle cx="12" cy="28" r="1.5" fill="#f7c600"/><circle cx="34" cy="28" r="1.5" fill="#f7c600"/></svg>';
+
+/* ---------- results: one record per day, in this browser and, when signed in, in the account ---------- */
+const res={};
+function norm(s,n){
+  if(!s||typeof s!=="object")return null;
+  return{n,order:s.order||[],found:s.found||[],miss:s.miss|0,guesses:(s.guesses||[]).filter(g=>typeof g==="string"),tried:s.tried||[],over:!!s.over,won:!!s.won,playedOn:s.playedOn??null};
+}
+function fresh(n){return{n,order:shuffle(puz(n).g.flatMap(g=>g[1])),found:[],miss:0,guesses:[],tried:[],over:false,won:false,playedOn:null}}
+for(let n=1;n<=todayPlat;n++){const s=norm(lget(KEY(n)),n);if(s)res[n]=s}
+const better=(a,b)=>!a?b:!b?a:(a.over!==b.over?(a.over?a:b):(a.guesses.length>=b.guesses.length?a:b));
+
+/* ---------- account (only inside Claude for now; swap in your own login here) ---------- */
+let signAvail=false,db=null,uid=null,uname="",signed=canSign&&lget("junction-acct")===1,syncing=false;
+const pend={};
+function pushRemote(n){
+  if(!signed||!db||!uid||!res[n])return;
+  const data=JSON.parse(JSON.stringify(res[n]));
+  pend[n]=(pend[n]||Promise.resolve()).then(()=>db.doc("data/users/"+uid+"/v5_"+n).set(data)).catch(()=>{});
+}
+async function connect(interactive){
+  if(!canSign)return;
+  syncing=true;renderWho();
+  const timer=setTimeout(()=>{if(syncing){syncing=false;renderWho("Couldn't reach your account. Playing on this browser for now.")}},10000);
+  try{
+    db=await window.claude.use("db");
+    const user=await window.claude.use("user");
+    if(!db||!user)throw new Error("na");
+    uid=await user.id();
+    const ps=await user.profiles([uid]).catch(()=>({}));
+    uname=ps?.[uid]?.name||"";
+    const snap=await db.collection("data/users/"+uid).get();
+    if(snap.metadata?.fromCache)throw new Error("cache");
+    const remote={};
+    snap.docs.forEach(d=>{const m=/^v5_(\d+)$/.exec(d.id);if(m){const n=+m[1];remote[n]=norm(d.data(),n)}});
+    for(let n=1;n<=todayPlat;n++){
+      const pick=better(res[n],remote[n]);
+      if(pick){res[n]=pick;lset(KEY(n),pick)}
+      if(res[n]&&(!remote[n]||JSON.stringify(remote[n])!==JSON.stringify(res[n])))pushRemote(n);
+    }
+    signed=true;lset("junction-acct",1);
+    clearTimeout(timer);syncing=false;
+    if(res[num])st=res[num];
+    render();
+    if(interactive)toast("Signed in. Your streak is saved to your account.");
+  }catch(e){
+    clearTimeout(timer);syncing=false;
+    if(e.message==="cache"){renderWho("Couldn't reach your account. Playing on this browser for now.");return}
+    signed=false;lset("junction-acct",null);renderWho();
+    if(interactive)toast("Sign-in isn't available here. You can keep playing as a guest.");
+  }
+}
+function signOut(){signed=false;db=null;uid=null;lset("junction-acct",null);renderWho();toast("Signed out. Progress stays on this browser.")}
+function renderWho(msg){
+  const b=$("sign");
+  $("who").classList.toggle("hide",!signAvail);
+  if(syncing){$("whoT").textContent="Connecting to your account…";b.style.display="none";return}
+  b.style.display="";
+  if(signed&&uid){$("whoT").textContent=(uname?"Signed in as "+uname:"Signed in")+". Streak synced on every device.";b.textContent="Sign out";b.className="ghost"}
+  else{$("whoT").textContent=msg||"Saved on this browser.";b.textContent="Sign in";b.className=""}
+  $("nudge").classList.toggle("hide",!(signAvail&&!signed&&st?.over&&stats().played>=3));
+}
+
+/* ---------- stats: a day counts when its puzzle is finished on that day, win or lose ---------- */
+const onDay=n=>res[n]?.over&&res[n].playedOn===n-1;
+function stats(){
+  const all=Object.values(res).filter(r=>r.over);
+  let streak=0,unstop=true,k=todayPlat;
+  if(!res[k]?.over)k--;
+  while(k>=1&&onDay(k)){streak++;if(!res[k].won)unstop=false;k--}
+  let best=0,run=0;
+  for(let n=1;n<=todayPlat;n++){if(onDay(n)){run++;best=Math.max(best,run)}else run=0}
+  return{played:all.length,wins:all.filter(r=>r.won).length,golden:all.filter(r=>r.won&&r.miss===0).length,streak,unstop,best,km:all.reduce((a,r)=>a+kmOf(r),0)};
+}
+
+/* ---------- game ---------- */
+let num=todayPlat,st=null,sel=[];
+let flash=null;
+function toast(m,html){flash=html||esc(m);clearTimeout(toast.h);paintSub();toast.h=setTimeout(()=>{flash=null;paintSub()},1600)}
+function paintSub(){const b=$("sub");if(!b)return;b.classList.toggle("flash",!!flash);if(flash){b.innerHTML=flash;b.disabled=true;return}b.disabled=sel.length!==4;b.textContent=sel.length===4?"Couple this coach":sel.length?`Pick ${4-sel.length} more ticket${4-sel.length===1?"":"s"}`:"Pick 4 tickets"}
+function coach(i,rev){const g=puz(num).g[i];return`<div class="coach${rev?" rev":""}" style="background:var(--c${i})"><div class="top"><h3>${esc(g[0])}</h3><small><em>${K[i][3]}</em>${K[i][0]}</small></div><div class="win">${g[1].map(w=>`<span>${esc(w)}</span>`).join("")}</div></div>`}
+function openP(n){num=n;sel=[];st=res[n]||fresh(n);render();window.scrollTo?.({top:0,behavior:"smooth"})}
+function persist(remote){res[num]=st;lset(KEY(num),st);if(remote)pushRemote(num)}
+
+function renderRoute(){
+  const p=puz(num),r=p.r,at=st.found.length;
+  $("tname").textContent=(num===todayPlat?"Today's train: ":"Train: ")+p.t;
+  $("rname").textContent=r[0]+" → "+r[4];
+  $("km").textContent=fk(kmOf(st))+" km";
+  const line=$("line");
+  if(!line.firstChild||line.dataset.n!=num){
+    line.dataset.n=num;
+    line.innerHTML='<div class="track"></div><div class="done" id="done"></div>'+r.map((s,i)=>`<div class="stn" style="left:${i*25}%"><span>${esc(s)}</span></div>`).join("")+ENG;
+  }
+  line.querySelectorAll(".stn").forEach((s,i)=>s.classList.toggle("on",i<=at));
+  $("done").style.width=at*25+"%";
+  $("eng").style.left=at*25+"%";
+}
+
+function render(){
+  const s=stats(),veteran=s.played>0;
+  $("dt").textContent=fmt(num,{weekday:"short",day:"numeric",month:"short"});
+  $("lvl").textContent=(todayD()<startDay?"Launch preview · ":num===todayPlat?"Today · ":"")+lvl(num);
+  renderRoute();
+  const rest=[0,1,2,3].filter(i=>!st.found.includes(i));
+  let h=st.found.map(i=>coach(i,false)).join("");
+  if(st.over&&!st.won)h+=rest.map(i=>coach(i,true)).join("");
+  else h+=st.order.map(w=>`<button class="tile${Math.max(...w.split(" ").map(x=>x.length))>=10?" xs":w.length>8?" sm":""}${sel.includes(w)?" on":""}" data-w="${esc(w)}" aria-pressed="${sel.includes(w)}">${esc(w)}</button>`).join("");
+  $("grid").innerHTML=h;
+  lamps();
+  $("play").style.display=st.over?"none":"";
+  paintSub();
+  $("clr").disabled=!sel.length;
+  $("acct").classList.toggle("hide",!veteran);
+  $("foot").classList.toggle("hide",!veteran);
+  $("how").classList.toggle("hide",veteran);
+  $("stk").textContent=s.streak;
+  $("tkm").textContent=fk(s.km);
+  $("stkT").textContent=s.streak===1?"day in a row":"days in a row";
+  renderLog(s);renderRes(s);renderWho();
+  window.claude?.hot?.snapshot?.(()=>({num,sel}));
+}
+function lamps(){$("lamps").innerHTML=[0,1,2,3].map(i=>`<span class="lamp${i<st.miss?" out":""}"></span>`).join("")}
+
+function renderLog(s){
+  $("lsum").textContent=`${s.played} journey${s.played===1?"":"s"} · ${s.wins} reached the end · ${s.golden} Golden Ticket${s.golden===1?"":"s"} · best run ${s.best} day${s.best===1?"":"s"}`;
+  let h="";
+  for(let n=todayPlat;n>=1;n--){
+    if(!puz(n))continue;
+    const r=res[n],p=puz(n);
+    let right;
+    if(r?.over)right=`<div class="r ${r.won?"w":"l"}">${fk(kmOf(r))} km<small>${r.won?(r.miss===0?"🎫 Golden Ticket · on time":esc(statusOf(r,p))):esc(statusOf(r,p))}</small></div>`;
+    else if(r?.guesses.length)right=`<div class="r">Continue<small>${r.found.length} of 4 coaches</small></div>`;
+    else right=`<div class="r">Ride<small>${n===todayPlat?"Today's train":"Not played"}</small></div>`;
+    h+=`<button class="row${n===num?" cur":""}" data-n="${n}"><div class="no">${fmt(n,{day:"numeric"})}<small>${esc(fmt(n,{month:"short"}))}</small></div><div class="mid"><b>${esc(p.t)}</b><span>${esc(p.r[0])} → ${esc(p.r[4])}${r?.over&&!onDay(n)?" · played later":""}</span></div>${right}</button>`;
+  }
+  $("log").innerHTML=h;
+}
+
+const journeyLine=s=>s.guesses.map(g=>/^(\d)\1\1\1$/.test(g)?K[+g[0]][2]:"✖️").join("")||"✖️";
+function shareText(){
+  const gold=st.won&&st.miss===0;
+  return`Junction #${num}${gold?" · 🎫 Golden Ticket":""}\n${journeyLine(st)}\n${fk(kmOf(st))} km · ${st.won?statusOf(st,puz(num)):"Stopped"}\n${SITE||"Play Junction"}`;
+}
+function ticketHTML(){
+  const p=puz(num),gold=st.won&&st.miss===0,W=72;
+  let svg=`<svg viewBox="0 0 370 62" role="img" aria-label="Your train: ${st.found.length} of 4 coaches coupled">`;
+  svg+=`<g transform="translate(0,6) scale(1.05)">${ENG.replace(/<svg[^>]*>|<\/svg>/g,"")}</g>`;
+  for(let i=0;i<4;i++){const x=66+i*W,c=st.found[i];
+    svg+=c!==undefined
+      ?`<rect x="${x}" y="10" width="${W-8}" height="34" rx="6" fill="var(--c${c})" stroke="#111" stroke-width="2"/><rect x="${x+6}" y="16" width="${W-20}" height="9" rx="2" fill="rgba(255,255,255,.85)"/><text x="${x+(W-8)/2}" y="40" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="12" fill="#fff">${K[c][3]}</text><circle cx="${x+14}" cy="48" r="6" fill="#1b1d21"/><circle cx="${x+W-22}" cy="48" r="6" fill="#1b1d21"/>`
+      :`<rect x="${x}" y="10" width="${W-8}" height="34" rx="6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-dasharray="5 4"/>`;}
+  svg+=`<line x1="0" y1="56" x2="370" y2="56" stroke="#111" stroke-width="2"/></svg>`;
+  const title=gold?"Golden Ticket":st.won?"Journey complete":st.found.length?"Journey ticket":"Platform ticket";
+  return`<div class="th"><b>JUNCTION</b><span>#${num} · ${esc(fmt(num,{day:"numeric",month:"short",year:"numeric"}))}</span></div><h3>${gold?"🎫 ":""}${title}</h3><div class="rt">${esc(p.t)} · ${esc(p.r[0])} → ${esc(st.won?p.r[4]:p.r[st.found.length])}</div>${svg}<div class="tf"><b>${fk(kmOf(st))} <span>km · ${esc(st.won?statusOf(st,p):"Stopped")}</span></b><span class="lm">${[0,1,2,3].map(i=>`<i class="${i<st.miss?"out":""}"></i>`).join("")}</span></div><div class="site">junctions.co.in</div>`;
+}
+function renderRes(s){
+  const r=$("res");if(!st.over){r.style.display="none";return}
+  r.style.display="block";
+  $("tkt").className="tkt"+(st.won&&st.miss===0?" gold":"");
+  $("tkt").innerHTML=ticketHTML();
+  const p=puz(num),today=num===todayPlat;
+  $("rsm").textContent=`${fmt(num,{weekday:"short",day:"numeric",month:"short"})} · ${p.t}`;
+  $("rt").textContent=st.won?(st.miss===0?"Right on time to "+p.r[4]+"!":`Reached ${p.r[4]}, ${lateOf(st)} min late`):st.found.length?"Train stopped at "+p.r[st.found.length]:"Didn't leave "+p.r[0];
+  $("rkm").innerHTML=fk(kmOf(st))+' <span>km</span>';
+  $("rs").textContent=st.won?(st.miss?`All four coaches coupled. ${st.miss} red signal${st.miss===1?"":"s"} held you up on the way.`:"All four coaches coupled, not a single red signal."):"Four red signals stopped the train. The missing coaches are shown above.";
+  $("rstk").textContent=s.streak;
+  $("rstkT").textContent=today?`${s.streak===1?"day":"days"} in a row. Come back tomorrow to make it ${s.streak+1}.`:"Past days don't change your run. Today's train is the one that counts.";
+  const gold=st.won&&st.miss===0;
+  $("rrank").innerHTML=(gold?`<b>🎫 Golden Ticket!</b> A perfect run, no wrong guesses. You now hold ${s.golden}. `:"")+`You've travelled ${fk(s.km)} km with Junction.`;
+  $("wa").href="https://wa.me/?text="+encodeURIComponent(shareText());
+  const t=puz(todayPlat+1)||NEXT;
+  $("tmrw").innerHTML=today
+    ?(t?`<small>Tomorrow's train · ${esc(lvl(todayPlat+1))}</small><b>${esc(t.t)}</b><span>${esc(t.r[0])} → ${esc(t.r[4])} · leaves in <strong id="cd">--:--:--</strong></span>`:`<small>Tomorrow's train</small><b>Announced soon</b><span>Next train leaves in <strong id="cd">--:--:--</strong></span>`)
+    :`<small>Today's train</small><b>${esc(puz(todayPlat).t)}</b><span>${esc(puz(todayPlat).r[0])} → ${esc(puz(todayPlat).r[4])}</span><div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="goToday">Ride today's train</button></div>`;
+  tick();
+}
+
+function submit(){
+  if(sel.length!==4||st.over)return;
+  const key=sel.slice().sort().join("|");
+  if(st.tried.includes(key)){toast("Already tried that one");return}
+  const gs=sel.map(w=>groupOf(num,w));
+  st.tried.push(key);st.guesses.push(gs.join(""));
+  if(st.guesses.length===1){st.t0=Date.now();ev(`start/${num}`)}
+  const counts={};gs.forEach(i=>counts[i]=(counts[i]||0)+1);
+  const top=Math.max(...Object.values(counts));
+  if(top===4){
+    st.found.push(gs[0]);st.order=st.order.filter(w=>!sel.includes(w));sel=[];
+    ev(`solved/${num}/${K[gs[0]][3]}/${st.found.length}`);
+    if(st.found.length===4){st.won=true;finish()}
+    else toast("",`<b>${K[gs[0]][3]}</b> coupled <span class="dots">${[0,1,2,3].map(i=>`<i class="${i<st.found.length?"on":""}"></i>`).join("")}</span>`);
+    persist(true);render();
+  }else{
+    st.miss++;
+    if(top===3)toast("So close, 3 of 4 · +15 min");else toast("Red signal · +15 min");
+    if(st.miss>=4){sel=[];finish();persist(true);setTimeout(render,400);return}
+    persist(true);
+    document.querySelectorAll(".tile.on").forEach(t=>{t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")});
+    lamps();renderRoute();
+  }
+}
+function finish(){st.over=true;st.playedOn=dayNum;flash=null;clearTimeout(toast.h);
+  const mins=st.t0?(Date.now()-st.t0)/6e4:0,tb=mins<2?"under-2m":mins<5?"2-5m":mins<10?"5-10m":"10m-plus";
+  ev(`finish/${num}/${st.won?"won":"lost"}`);ev(`km/${num}/${kmOf(st)}`);ev(`time/${num}/${tb}`);
+  if(st.won)ev(st.miss?`late/${num}/${lateOf(st)}min`:`golden/${num}`);
+  if(num!==todayPlat)ev(`past-day/${num}`)}
+
+/* ---------- events ---------- */
+$("grid").addEventListener("click",e=>{
+  const t=e.target.closest(".tile");if(!t)return;
+  const w=t.dataset.w;
+  flash=null;clearTimeout(toast.h);
+  if(sel.includes(w))sel=sel.filter(x=>x!==w);else if(sel.length<4)sel.push(w);
+  render();
+});
+$("sub").addEventListener("click",submit);
+$("clr").addEventListener("click",()=>{sel=[];render()});
+$("shuf").addEventListener("click",()=>{st.order=shuffle(st.order);persist(false);render()});
+$("log").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){if(+b.dataset.n!==todayPlat)ev(`open-past/${b.dataset.n}`);openP(+b.dataset.n)}});
+addEventListener("pagehide",()=>{if(st&&!st.over&&st.guesses.length)ev(`quit/${num}/${st.found.length}-coaches`)});
+$("tmrw").addEventListener("click",e=>{if(e.target.id==="goToday")openP(todayPlat)});
+$("wa").addEventListener("click",()=>ev(`share/whatsapp${st.won&&!st.miss?"/golden":""}`));
+$("copy").addEventListener("click",async()=>{ev("share/copy");try{await navigator.clipboard.writeText(shareText());toast("Copied, paste it in your group!")}catch(e){toast("Couldn't copy here")}});
+$("sign").addEventListener("click",()=>{signed&&uid?signOut():connect(true)});
+$("sign2").addEventListener("click",()=>connect(true));
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&sel.length===4)submit()});
+function paintOpt(){$("optBtn").textContent=optedOut()?"Count my plays again":"Don't count my plays"}
+$("optBtn").addEventListener("click",()=>{if(optedOut()){try{localStorage.removeItem(OPT)}catch(e){};gcLoad()}else{ev("optout");try{localStorage.setItem(OPT,"1")}catch(e){};toast("Done. Your plays aren't counted on this device.")}paintOpt()});
+paintOpt();
+
+function tick(){const c=$("cd");if(!c)return;const now=new Date(),m=todayD();m.setDate(m.getDate()+1);const s=Math.max(0,Math.floor((m-now)/1000));const p=x=>String(x).padStart(2,"0");c.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
+setInterval(tick,1000);
+
+function decodeDays(j){const bin=atob(j.d),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes).split("").reverse().join(""))}
+async function loadDays(){const r=await fetch("days.json?d="+todayD().getTime(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const x=decodeDays(await r.json());P=x.days||[];NEXT=x.next||null}
+function late(){$("dt").textContent=fmt(todayPlat,{weekday:"short",day:"numeric",month:"short"});$("lvl").textContent="Today";$("tname").textContent="Today's train";$("rname").textContent="Running a little late";$("km").textContent="";$("line").innerHTML="";$("play").style.display="none";$("grid").innerHTML='<p class="wait">Today\'s train is running a little late. It will arrive in a few minutes, and this page will refresh by itself.</p>'}
+function dailyPing(){if(!SITE||optedOut())return;const today=todayD().getTime();let first=+lget("junction-first")||0;if(!first){first=today;lset("junction-first",first)}if(lget("junction-ping")===today)return;lset("junction-ping",today);const k=Math.round((today-first)/864e5);ev("retention/"+(k===0?"day-0-new":k===1?"day-1":k===2?"day-2":k<7?"day-3-6":k<14?"day-7-13":k<30?"day-14-29":"day-30-plus"));ev("env/"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}
+const start=async d=>{$("grid").innerHTML='<p class="wait">Loading today\'s train…</p>';gcLoad();
+  try{await loadDays()}catch(e){}
+  if(!puz(todayPlat)){late();setTimeout(()=>start(d),60000);return}
+  $("play").style.display="";dailyPing();
+  const n=(d?.num>=1&&d.num<=todayPlat&&puz(d.num))?d.num:todayPlat;num=n;sel=[];st=res[n]||fresh(n);if(d?.sel)sel=d.sel.filter(w=>st.order.includes(w)).slice(0,4);render();if(signed)connect(false)};
+if(canSign)window.claude.use("db").then(x=>{signAvail=!!x;renderWho()}).catch(()=>{});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
