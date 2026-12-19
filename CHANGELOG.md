@@ -1,5 +1,12 @@
 # Junction changelog
 
+## v1.1.1 — 19 Dec 2026
+- **Harder, more playful puzzles for 20–27 Dec:** more wordplay and decoys, each still with exactly one solution. Puzzles after 27 Dec stay as a backup and will be revised from player feedback.
+- **Routes match the puzzles:** every day's train and route now fit the puzzle's theme, and no station on the route gives away an answer.
+- **Difficulty vote:** after finishing today's puzzle players can tap "Too easy", "Just right" or "Too hard" (anonymous event `vote/<day>/<choice>`).
+- **More anonymous signals, sent once a day:** hour and weekday of play, opened inside Instagram, LinkedIn, Facebook or WhatsApp vs a normal browser, mobile vs desktop, home-screen app vs browser.
+- Only `tools/bank.enc.json` changes when puzzles change; the game code is untouched by puzzle edits.
+
 ## v1.1.0 — 19 Dec 2026
 - **Daily release:** puzzles are stored encrypted in `tools/bank.enc.json`. A GitHub Actions job (`.github/workflows/deploy.yml`) runs at 22:30, 23:30 and 00:30 IST and on every push, unlocks only the days that have arrived, and publishes them as `days.json`. Future puzzles are never on the site.
 - If today's puzzle is missing, players see "Today's train is running a little late" and the page retries every minute.

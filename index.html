@@ -155,6 +155,11 @@ main{padding-bottom:40px}
 .big{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(56px,15vw,88px);line-height:1;margin:14px 0 4px}
 .big span{font-size:.4em}
 #res .sub{margin:0 0 18px;font-size:16px}
+.vote{margin:-4px 0 18px}
+.vote p{margin:0 0 8px;font-weight:600;font-size:15px}
+.vote div{display:flex;gap:8px;flex-wrap:wrap}
+.vote button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #111;background:transparent;color:#111;font-weight:600;font-size:15px}
+.vote button.on{background:#111;color:var(--sign)}
 .strk{display:flex;align-items:center;gap:14px;background:#111;color:var(--sign);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .strk b{font-family:Archivo,sans-serif;font-size:44px;font-weight:900;line-height:1}
 .strk p{margin:0;color:#fff;font-size:15px}
@@ -177,6 +182,7 @@ main{padding-bottom:40px}
     <h2 id="rt"></h2>
     <div class="big" id="rkm"></div>
     <p class="sub" id="rs"></p>
+    <div class="vote" id="vote"></div>
     <div class="strk"><b id="rstk">0</b><p id="rstkT"></p></div>
     <p class="rankup" id="rrank"></p>
     <div class="ctl" style="justify-content:flex-start">
@@ -278,7 +284,7 @@ const ENG='<svg class="eng" id="eng" viewBox="0 0 58 34" aria-hidden="true"><rec
 const res={};
 function norm(s,n){
   if(!s||typeof s!=="object")return null;
-  return{n,order:s.order||[],found:s.found||[],miss:s.miss|0,guesses:(s.guesses||[]).filter(g=>typeof g==="string"),tried:s.tried||[],over:!!s.over,won:!!s.won,playedOn:s.playedOn??null};
+  return{n,order:s.order||[],found:s.found||[],miss:s.miss|0,guesses:(s.guesses||[]).filter(g=>typeof g==="string"),tried:s.tried||[],over:!!s.over,won:!!s.won,playedOn:s.playedOn??null,vote:s.vote||null};
 }
 function fresh(n){return{n,order:shuffle(puz(n).g.flatMap(g=>g[1])),found:[],miss:0,guesses:[],tried:[],over:false,won:false,playedOn:null}}
 for(let n=1;n<=todayPlat;n++){const s=norm(lget(KEY(n)),n);if(s)res[n]=s}
@@ -438,6 +444,8 @@ function renderRes(s){
   $("rt").textContent=st.won?(st.miss===0?"Right on time to "+p.r[4]+"!":`Reached ${p.r[4]}, ${lateOf(st)} min late`):st.found.length?"Train stopped at "+p.r[st.found.length]:"Didn't leave "+p.r[0];
   $("rkm").innerHTML=fk(kmOf(st))+' <span>km</span>';
   $("rs").textContent=st.won?(st.miss?`All four coaches coupled. ${st.miss} red signal${st.miss===1?"":"s"} held you up on the way.`:"All four coaches coupled, not a single red signal."):"Four red signals stopped the train. The missing coaches are shown above.";
+  const V=[["too-easy","Too easy"],["just-right","Just right"],["too-hard","Too hard"]];
+  $("vote").innerHTML=today?(st.vote?`<p>Thanks! You said today's route was ${esc((V.find(v=>v[0]===st.vote)||["",""])[1].toLowerCase())}.</p>`:`<p>How was today's route?</p><div>${V.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join("")}</div>`):"";
   $("rstk").textContent=s.streak;
   $("rstkT").textContent=today?`${s.streak===1?"day":"days"} in a row. Come back tomorrow to make it ${s.streak+1}.`:"Past days don't change your run. Today's train is the one that counts.";
   const gold=st.won&&st.miss===0;
@@ -493,6 +501,7 @@ $("clr").addEventListener("click",()=>{sel=[];render()});
 $("shuf").addEventListener("click",()=>{st.order=shuffle(st.order);persist(false);render()});
 $("log").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){if(+b.dataset.n!==todayPlat)ev(`open-past/${b.dataset.n}`);openP(+b.dataset.n)}});
 addEventListener("pagehide",()=>{if(st&&!st.over&&st.guesses.length)ev(`quit/${num}/${st.found.length}-coaches`)});
+$("vote").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||st.vote)return;st.vote=b.dataset.v;ev(`vote/${num}/${st.vote}`);persist(true);render()});
 $("tmrw").addEventListener("click",e=>{if(e.target.id==="goToday")openP(todayPlat)});
 $("wa").addEventListener("click",()=>ev(`share/whatsapp${st.won&&!st.miss?"/golden":""}`));
 $("copy").addEventListener("click",async()=>{ev("share/copy");try{await navigator.clipboard.writeText(shareText());toast("Copied, paste it in your group!")}catch(e){toast("Couldn't copy here")}});
@@ -509,7 +518,12 @@ setInterval(tick,1000);
 function decodeDays(j){const bin=atob(j.d),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes).split("").reverse().join(""))}
 async function loadDays(){const r=await fetch("days.json?d="+todayD().getTime(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const x=decodeDays(await r.json());P=x.days||[];NEXT=x.next||null}
 function late(){$("dt").textContent=fmt(todayPlat,{weekday:"short",day:"numeric",month:"short"});$("lvl").textContent="Today";$("tname").textContent="Today's train";$("rname").textContent="Running a little late";$("km").textContent="";$("line").innerHTML="";$("play").style.display="none";$("grid").innerHTML='<p class="wait">Today\'s train is running a little late. It will arrive in a few minutes, and this page will refresh by itself.</p>'}
-function dailyPing(){if(!SITE||optedOut())return;const today=todayD().getTime();let first=+lget("junction-first")||0;if(!first){first=today;lset("junction-first",first)}if(lget("junction-ping")===today)return;lset("junction-ping",today);const k=Math.round((today-first)/864e5);ev("retention/"+(k===0?"day-0-new":k===1?"day-1":k===2?"day-2":k<7?"day-3-6":k<14?"day-7-13":k<30?"day-14-29":"day-30-plus"));ev("env/"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}
+function dailyPing(){if(!SITE||optedOut())return;const today=todayD().getTime();let first=+lget("junction-first")||0;if(!first){first=today;lset("junction-first",first)}if(lget("junction-ping")===today)return;lset("junction-ping",today);const k=Math.round((today-first)/864e5);ev("retention/"+(k===0?"day-0-new":k===1?"day-1":k===2?"day-2":k<7?"day-3-6":k<14?"day-7-13":k<30?"day-14-29":"day-30-plus"));ev("env/"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+  const now=new Date(),ua=navigator.userAgent||"";
+  ev("when/hour-"+String(now.getHours()).padStart(2,"0"));ev("when/"+["sun","mon","tue","wed","thu","fri","sat"][now.getDay()]);
+  ev("via/"+(/Instagram/i.test(ua)?"instagram":/LinkedInApp/i.test(ua)?"linkedin":/FBAN|FBAV|FB_IAB/i.test(ua)?"facebook":/WhatsApp/i.test(ua)?"whatsapp":"browser"));
+  ev("device/"+(/Mobi|Android|iPhone/i.test(ua)?"mobile":"desktop"));
+  ev("mode/"+(matchMedia("(display-mode: standalone)").matches||navigator.standalone?"home-screen-app":"browser"))}
 const start=async d=>{$("grid").innerHTML='<p class="wait">Loading today\'s train…</p>';gcLoad();
   try{await loadDays()}catch(e){}
   if(!puz(todayPlat)){late();setTimeout(()=>start(d),60000);return}
