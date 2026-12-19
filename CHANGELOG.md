@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.1.5 — 20 Dec 2026
+- **No repeated answers within a week:** today's puzzle and several upcoming ones were adjusted so no answer word appears again within 7 days. The puzzle checker now enforces this. Only `tools/bank.enc.json` changed.
+
 ## v1.1.4 — 19 Dec 2026
 - **Renamed to Junctions everywhere players see it:** signboard, page title, About, footer, share text, ticket card and results line. README and the deploy workflow name too. Saved progress is kept (browser storage keys unchanged).
 
