@@ -1,5 +1,8 @@
 # Junction changelog
 
+## v1.1.2 — 19 Dec 2026
+- **Route fix for 28 Dec:** that day's route had a station that was also one of the answers. The route now uses different stations. Only `tools/bank.enc.json` changed.
+
 ## v1.1.1 — 19 Dec 2026
 - **Harder, more playful puzzles for 20–27 Dec:** more wordplay and decoys, each still with exactly one solution. Puzzles after 27 Dec stay as a backup and will be revised from player feedback.
 - **Routes match the puzzles:** every day's train and route now fit the puzzle's theme, and no station on the route gives away an answer.
