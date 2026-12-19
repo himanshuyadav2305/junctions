@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Junction</title>
-<meta name="claude:search" content="Junction is a daily Indian word-grouping puzzle styled like a railway station signboard. Sixteen ticket-shaped tiles hide four groups; each group solved couples a General, Sleeper, AC 3 Tier or First Class coach to a named daily train and moves it one station along a real Indian rail route, scored in kilometres. Players keep a daily streak, earn traveller titles and browse a journey log of past days. Similar to Connections and Krillion-style daily games.">
+<title>Junctions</title>
+<meta name="claude:search" content="Junctions is a daily Indian word-grouping puzzle styled like a railway station signboard. Sixteen ticket-shaped tiles hide four groups; each group solved couples a General, Sleeper, AC 3 Tier or First Class coach to a named daily train and moves it one station along a real Indian rail route, scored in kilometres. Players keep a daily streak, earn traveller titles and browse a journey log of past days. Similar to Connections and Krillion-style daily games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ header{background:var(--sign);color:#111;border-block:6px solid #111;padding:18p
 <header>
   <div class="wrap">
     <div class="board">
-      <h1>JUNCTION</h1>
+      <h1>JUNCTIONS</h1>
       <div class="meta"><b id="dt"></b><span id="lvl"></span></div>
     </div>
     <div class="acct hide" id="acct">
@@ -231,8 +231,8 @@ footer h3{font-size:24px;font-weight:800;font-stretch:90%}
 </style>
 <div class="sitefoot">
   <div class="wrap">
-    <details><summary>About Junction</summary>
-      <p>Junction is a daily Indian word puzzle. Find four groups of four among 16 tickets. Every right group couples a coach (General, Sleeper, AC 3 Tier, First Class) and moves your train one station. A wrong guess is a red signal and makes you 15 minutes late. Finish with no red signals to earn a Golden Ticket. A new train leaves every midnight, and Mondays are the easiest routes.</p>
+    <details><summary>About Junctions</summary>
+      <p>Junctions is a daily Indian word puzzle. Find four groups of four among 16 tickets. Every right group couples a coach (General, Sleeper, AC 3 Tier, First Class) and moves your train one station. A wrong guess is a red signal and makes you 15 minutes late. Finish with no red signals to earn a Golden Ticket. A new train leaves every midnight, and Mondays are the easiest routes.</p>
     </details>
     <details><summary>Contact</summary>
       <p>Ideas, puzzle suggestions or a group you think was unfair? Write to <a href="mailto:hello@junctions.co.in">hello@junctions.co.in</a>.</p>
@@ -242,7 +242,7 @@ footer h3{font-size:24px;font-weight:800;font-stretch:90%}
       <p>To improve the puzzles we count anonymous plays with GoatCounter: for example how many people finished today, which group was hardest, and your rough location, device and browser type. We use no cookies, collect no names, numbers or contacts, and never sell data.</p>
       <button class="opt" id="optBtn">Don't count my plays</button>
     </details>
-    <p class="made">© 2026 Junction · Made in India</p>
+    <p class="made">© 2026 Junctions · Made in India</p>
   </div>
 </div>
 
@@ -420,7 +420,7 @@ function renderLog(s){
 const journeyLine=s=>s.guesses.map(g=>/^(\d)\1\1\1$/.test(g)?K[+g[0]][2]:"✖️").join("")||"✖️";
 function shareText(){
   const gold=st.won&&st.miss===0;
-  return`Junction #${num}${gold?" · 🎫 Golden Ticket":""}\n${journeyLine(st)}\n${fk(kmOf(st))} km · ${st.won?statusOf(st,puz(num)):"Stopped"}\n${SITE||"Play Junction"}`;
+  return`Junctions #${num}${gold?" · 🎫 Golden Ticket":""}\n${journeyLine(st)}\n${fk(kmOf(st))} km · ${st.won?statusOf(st,puz(num)):"Stopped"}\n${SITE||"Play Junctions"}`;
 }
 function ticketHTML(){
   const p=puz(num),gold=st.won&&st.miss===0,W=72;
@@ -432,7 +432,7 @@ function ticketHTML(){
       :`<rect x="${x}" y="10" width="${W-8}" height="34" rx="6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-dasharray="5 4"/>`;}
   svg+=`<line x1="0" y1="56" x2="370" y2="56" stroke="#111" stroke-width="2"/></svg>`;
   const title=gold?"Golden Ticket":st.won?"Journey complete":st.found.length?"Journey ticket":"Platform ticket";
-  return`<div class="th"><b>JUNCTION</b><span>#${num} · ${esc(fmt(num,{day:"numeric",month:"short",year:"numeric"}))}</span></div><h3>${gold?"🎫 ":""}${title}</h3><div class="rt">${esc(p.t)} · ${esc(p.r[0])} → ${esc(st.won?p.r[4]:p.r[st.found.length])}</div>${svg}<div class="tf"><b>${fk(kmOf(st))} <span>km · ${esc(st.won?statusOf(st,p):"Stopped")}</span></b><span class="lm">${[0,1,2,3].map(i=>`<i class="${i<st.miss?"out":""}"></i>`).join("")}</span></div><div class="site">junctions.co.in</div>`;
+  return`<div class="th"><b>JUNCTIONS</b><span>#${num} · ${esc(fmt(num,{day:"numeric",month:"short",year:"numeric"}))}</span></div><h3>${gold?"🎫 ":""}${title}</h3><div class="rt">${esc(p.t)} · ${esc(p.r[0])} → ${esc(st.won?p.r[4]:p.r[st.found.length])}</div>${svg}<div class="tf"><b>${fk(kmOf(st))} <span>km · ${esc(st.won?statusOf(st,p):"Stopped")}</span></b><span class="lm">${[0,1,2,3].map(i=>`<i class="${i<st.miss?"out":""}"></i>`).join("")}</span></div><div class="site">junctions.co.in</div>`;
 }
 function renderRes(s){
   const r=$("res");if(!st.over){r.style.display="none";return}
@@ -449,7 +449,7 @@ function renderRes(s){
   $("rstk").textContent=s.streak;
   $("rstkT").textContent=today?`${s.streak===1?"day":"days"} in a row. Come back tomorrow to make it ${s.streak+1}.`:"Past days don't change your run. Today's train is the one that counts.";
   const gold=st.won&&st.miss===0;
-  $("rrank").innerHTML=(gold?`<b>🎫 Golden Ticket!</b> A perfect run, no wrong guesses. You now hold ${s.golden}. `:"")+`You've travelled ${fk(s.km)} km with Junction.`;
+  $("rrank").innerHTML=(gold?`<b>🎫 Golden Ticket!</b> A perfect run, no wrong guesses. You now hold ${s.golden}. `:"")+`You've travelled ${fk(s.km)} km with Junctions.`;
   $("wa").href="https://wa.me/?text="+encodeURIComponent(shareText());
   const t=puz(todayPlat+1)||NEXT;
   $("tmrw").innerHTML=today

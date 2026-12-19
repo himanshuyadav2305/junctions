@@ -1,4 +1,4 @@
-# Junction
+# Junctions
 
 A daily Indian word-grouping puzzle, played at **junctions.co.in**.
 

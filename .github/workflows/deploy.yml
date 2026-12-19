@@ -1,7 +1,7 @@
 # Builds and publishes junctions.co.in.
 # Runs on every push to main, and three times around midnight IST so the
 # next day's puzzle is live at 00:00 (each run is safe to repeat).
-name: Deploy Junction
+name: Deploy Junctions
 
 on:
   push:

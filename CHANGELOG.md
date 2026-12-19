@@ -1,4 +1,7 @@
-# Junction changelog
+# Junctions changelog
+
+## v1.1.4 — 19 Dec 2026
+- **Renamed to Junctions everywhere players see it:** signboard, page title, About, footer, share text, ticket card and results line. README and the deploy workflow name too. Saved progress is kept (browser storage keys unchanged).
 
 ## v1.1.3 — 19 Dec 2026
 - **New puzzle for 20 Dec**, replacing the earlier one. Only `tools/bank.enc.json` changed.
