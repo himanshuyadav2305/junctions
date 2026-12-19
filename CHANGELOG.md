@@ -1,5 +1,8 @@
 # Junction changelog
 
+## v1.1.3 — 19 Dec 2026
+- **New puzzle for 20 Dec**, replacing the earlier one. Only `tools/bank.enc.json` changed.
+
 ## v1.1.2 — 19 Dec 2026
 - **Route fix for 28 Dec:** that day's route had a station that was also one of the answers. The route now uses different stations. Only `tools/bank.enc.json` changed.
 
