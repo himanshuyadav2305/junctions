@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.2.1 — 20 Dec 2026
+- **More reliable nightly release:** the release now runs every 30 minutes from 21:07 to 00:37 IST instead of three times, because GitHub often starts timed runs hours late.
+
 ## v1.2.0 — 20 Dec 2026
 - **Hindi version:** a small EN / हिंदी switch on the signboard changes every button, message, result card, share text and footer into Hindi. The choice is remembered on the device, and phones set to Hindi start in Hindi. Train names, stations and group names also appear in Hindi; the 16 tile words stay as written so the wordplay works. Distances stay in km.
 - New anonymous counts: `lang/<en|hi>` once a day and `lang-switch/<en|hi>` when someone changes language.
