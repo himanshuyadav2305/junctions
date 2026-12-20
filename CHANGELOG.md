@@ -1,5 +1,9 @@
 # Junctions changelog
 
+## v1.2.0 — 20 Dec 2026
+- **Hindi version:** a small EN / हिंदी switch on the signboard changes every button, message, result card, share text and footer into Hindi. The choice is remembered on the device, and phones set to Hindi start in Hindi. Train names, stations and group names also appear in Hindi; the 16 tile words stay as written so the wordplay works. Distances stay in km.
+- New anonymous counts: `lang/<en|hi>` once a day and `lang-switch/<en|hi>` when someone changes language.
+
 ## v1.1.5 — 20 Dec 2026
 - **No repeated answers within a week:** today's puzzle and several upcoming ones were adjusted so no answer word appears again within 7 days. The puzzle checker now enforces this. Only `tools/bank.enc.json` changed.
 

@@ -19,7 +19,7 @@ const dayIdx=Math.round((Date.parse(target)-Date.parse(bank.start))/864e5); // 0
 const n=Math.max(0,Math.min(bank.puzzles.length,dayIdx+1));
 const days=bank.puzzles.slice(0,n);
 const nx=bank.puzzles[n];
-const payload={start:bank.start,days,next:nx?{t:nx.t,r:nx.r}:null};
+const payload={start:bank.start,days,next:nx?{t:nx.t,r:nx.r,...(nx.hi?{hi:{t:nx.hi.t,r:nx.hi.r}}:{})}:null};
 // light encoding so released puzzles are not readable at a glance in the browser
 const encoded=Buffer.from(JSON.stringify(payload).split("").reverse().join(""),"utf8").toString("base64");
 mkdirSync(outDir,{recursive:true});

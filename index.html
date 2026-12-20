@@ -28,8 +28,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--c2);outline-offset:
 header{background:var(--sign);color:#111;border-block:6px solid #111;padding:18px 0 14px}
 .board{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .board h1{font-size:clamp(44px,11vw,72px);font-weight:900;font-stretch:112%;letter-spacing:.01em}
-.meta{font-family:Archivo,sans-serif;font-weight:700;font-stretch:80%;font-size:17px;text-align:right}
+.meta{font-family:Archivo,sans-serif;font-weight:700;font-stretch:80%;font-size:17px;text-align:right;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end}
 .meta b{display:block;font-size:26px;font-weight:900}
+.lang{display:inline-flex;border:2px solid #111;border-radius:999px;overflow:hidden;margin-bottom:6px}
+.lang button{border:0;background:transparent;color:#111;min-height:30px;padding:0 11px;font:700 14px/1 Inter,system-ui,sans-serif}
+.lang button[aria-pressed=true]{background:#111;color:var(--sign)}
 .acct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:2px solid #111;font-size:15px}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:baseline;gap:6px;background:#111;color:var(--sign);border-radius:999px;padding:4px 14px;font-family:Archivo,sans-serif;font-weight:800;font-stretch:85%}
@@ -43,11 +46,11 @@ header{background:var(--sign);color:#111;border-block:6px solid #111;padding:18p
   <div class="wrap">
     <div class="board">
       <h1>JUNCTIONS</h1>
-      <div class="meta"><b id="dt"></b><span id="lvl"></span></div>
+      <div class="meta"><div class="lang" id="lang" role="group" aria-label="Language / भाषा"><button data-l="en" lang="en" aria-pressed="true">EN</button><button data-l="hi" lang="hi" aria-pressed="false">हिंदी</button></div><b id="dt"></b><span id="lvl"></span></div>
     </div>
     <div class="acct hide" id="acct">
-      <div class="pills"><span class="pill"><b id="stk">0</b> <span id="stkT">days</span></span><span class="pill lite"><b id="tkm">0</b> km travelled</span></div>
-      <div class="who" id="who"><span id="whoT"></span><button id="sign">Sign in</button></div>
+      <div class="pills"><span class="pill"><b id="stk">0</b> <span id="stkT">days</span></span><span class="pill lite"><b id="tkm">0</b> <span data-t="kmTrav">km travelled</span></span></div>
+      <div class="who" id="who"><span id="whoT"></span><button id="sign" data-t="signIn">Sign in</button></div>
     </div>
   </div>
 </header>
@@ -73,7 +76,7 @@ header{background:var(--sign);color:#111;border-block:6px solid #111;padding:18p
 <section class="wrap route">
   <div class="rhead"><div><small class="tname" id="tname"></small><h2 id="rname"></h2></div><span id="km">0 km</span></div>
   <div class="line" id="line"></div>
-  <p class="how" id="how">Tap 4 tickets that belong together. Each right group couples a coach and moves your train one station. A wrong guess turns a signal red and makes you 15 minutes late. 4 red signals and the train stops.</p>
+  <p class="how" id="how" data-t="how">Tap 4 tickets that belong together. Each right group couples a coach and moves your train one station. A wrong guess turns a signal red and makes you 15 minutes late. 4 red signals and the train stops.</p>
 </section>
 
 <style>
@@ -125,9 +128,9 @@ main{padding-bottom:40px}
   <div class="grid" id="grid"></div>
   <div id="play">
     <div class="bar2">
-      <button class="mini" id="shuf">Shuffle</button>
-      <div class="sig"><span>Signals</span><span id="lamps" style="display:flex;gap:8px"></span></div>
-      <button class="mini" id="clr">Clear</button>
+      <button class="mini" id="shuf" data-t="shuf">Shuffle</button>
+      <div class="sig"><span data-t="sigs">Signals</span><span id="lamps" style="display:flex;gap:8px"></span></div>
+      <button class="mini" id="clr" data-t="clr">Clear</button>
     </div>
     <button class="couple" id="sub" disabled>Pick 4 tickets</button>
   </div>
@@ -186,11 +189,11 @@ main{padding-bottom:40px}
     <div class="strk"><b id="rstk">0</b><p id="rstkT"></p></div>
     <p class="rankup" id="rrank"></p>
     <div class="ctl" style="justify-content:flex-start">
-      <a class="btn wa" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
-      <button class="btn go" id="copy">Copy result</button>
+      <a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a>
+      <button class="btn go" id="copy" data-t="copy">Copy result</button>
     </div>
     <div class="tmrw" id="tmrw"></div>
-    <div class="nudge hide" id="nudge">You've built a streak. Sign in so you never lose it if you change phones or clear your browser.<button id="sign2">Sign in</button></div>
+    <div class="nudge hide" id="nudge"><span data-t="nudge">You've built a streak. Sign in so you never lose it if you change phones or clear your browser.</span><button id="sign2" data-t="signIn">Sign in</button></div>
   </div>
 </section>
 
@@ -213,10 +216,10 @@ footer h3{font-size:24px;font-weight:800;font-stretch:90%}
 </style>
 <footer class="hide" id="foot">
   <div class="wrap">
-    <h3>Your journey log</h3>
+    <h3 data-t="logH">Your journey log</h3>
     <p class="lsum" id="lsum"></p>
     <div class="log" id="log"></div>
-    <p class="fine">A new train leaves every midnight. Finish the day's puzzle, win or lose, to keep your streak. Mondays are easy routes and they get tougher through the week.</p>
+    <p class="fine" data-t="fine">A new train leaves every midnight. Finish the day's puzzle, win or lose, to keep your streak. Mondays are easy routes and they get tougher through the week.</p>
   </div>
 </footer>
 
@@ -231,24 +234,108 @@ footer h3{font-size:24px;font-weight:800;font-stretch:90%}
 </style>
 <div class="sitefoot">
   <div class="wrap">
-    <details><summary>About Junctions</summary>
-      <p>Junctions is a daily Indian word puzzle. Find four groups of four among 16 tickets. Every right group couples a coach (General, Sleeper, AC 3 Tier, First Class) and moves your train one station. A wrong guess is a red signal and makes you 15 minutes late. Finish with no red signals to earn a Golden Ticket. A new train leaves every midnight, and Mondays are the easiest routes.</p>
+    <details><summary data-t="about">About Junctions</summary>
+      <p data-t="aboutP">Junctions is a daily Indian word puzzle. Find four groups of four among 16 tickets. Every right group couples a coach (General, Sleeper, AC 3 Tier, First Class) and moves your train one station. A wrong guess is a red signal and makes you 15 minutes late. Finish with no red signals to earn a Golden Ticket. A new train leaves every midnight, and Mondays are the easiest routes.</p>
     </details>
-    <details><summary>Contact</summary>
-      <p>Ideas, puzzle suggestions or a group you think was unfair? Write to <a href="mailto:hello@junctions.co.in">hello@junctions.co.in</a>.</p>
+    <details><summary data-t="contact">Contact</summary>
+      <p data-th="contactP">Ideas, puzzle suggestions or a group you think was unfair? Write to <a href="mailto:hello@junctions.co.in">hello@junctions.co.in</a>.</p>
     </details>
-    <details><summary>Privacy</summary>
-      <p>Your progress, streak and Golden Tickets are saved only in this browser on your device.</p>
-      <p>To improve the puzzles we count anonymous plays with GoatCounter: for example how many people finished today, which group was hardest, and your rough location, device and browser type. We use no cookies, collect no names, numbers or contacts, and never sell data.</p>
+    <details><summary data-t="privacy">Privacy</summary>
+      <p data-t="privP1">Your progress, streak and Golden Tickets are saved only in this browser on your device.</p>
+      <p data-t="privP2">To improve the puzzles we count anonymous plays with GoatCounter: for example how many people finished today, which group was hardest, and your rough location, device and browser type. We use no cookies, collect no names, numbers or contacts, and never sell data.</p>
       <button class="opt" id="optBtn">Don't count my plays</button>
     </details>
-    <p class="made">© 2026 Junctions · Made in India</p>
+    <p class="made" data-t="made">© 2026 Junctions · Made in India</p>
   </div>
 </div>
 
 <script>
 {
-let P=[],NEXT=null; // released puzzles arrive from days.json (see tools/release.mjs)
+let P=[],NEXT=null;
+/* ---------- language: English or Hindi (puzzle words, train names and routes stay as written) ---------- */
+const LANGK="junction-lang";
+let L=(()=>{try{const v=JSON.parse(localStorage.getItem(LANGK));if(v==="en"||v==="hi")return v}catch(e){}return/^hi\b/i.test(navigator.language||"")?"hi":"en"})();
+const S={
+en:{
+ coach:["General","Sleeper","AC 3 Tier","First Class"],
+ lv:["Toughest route","Easy route","Easy route","Medium route","Medium route","Hard route","Hard route"],
+ loc:"en-IN",km:"km",kmTrav:"km travelled",signIn:"Sign in",signOut:"Sign out",
+ how:"Tap 4 tickets that belong together. Each right group couples a coach and moves your train one station. A wrong guess turns a signal red and makes you 15 minutes late. 4 red signals and the train stops.",
+ shuf:"Shuffle",clr:"Clear",sigs:"Signals",pick4:"Pick 4 tickets",pickMore:k=>`Pick ${k} more ticket${k===1?"":"s"}`,couple:"Couple this coach",
+ wa:"Share on WhatsApp",copy:"Copy result",
+ nudge:"You've built a streak. Sign in so you never lose it if you change phones or clear your browser.",
+ logH:"Your journey log",
+ fine:"A new train leaves every midnight. Finish the day's puzzle, win or lose, to keep your streak. Mondays are easy routes and they get tougher through the week.",
+ about:"About Junctions",
+ aboutP:"Junctions is a daily Indian word puzzle. Find four groups of four among 16 tickets. Every right group couples a coach (General, Sleeper, AC 3 Tier, First Class) and moves your train one station. A wrong guess is a red signal and makes you 15 minutes late. Finish with no red signals to earn a Golden Ticket. A new train leaves every midnight, and Mondays are the easiest routes.",
+ contact:"Contact",contactP:'Ideas, puzzle suggestions or a group you think was unfair? Write to <a href="mailto:hello@junctions.co.in">hello@junctions.co.in</a>.',
+ privacy:"Privacy",privP1:"Your progress, streak and Golden Tickets are saved only in this browser on your device.",
+ privP2:"To improve the puzzles we count anonymous plays with GoatCounter: for example how many people finished today, which group was hardest, and your rough location, device and browser type. We use no cookies, collect no names, numbers or contacts, and never sell data.",
+ optOut:"Don't count my plays",optIn:"Count my plays again",optDone:"Done. Your plays aren't counted on this device.",
+ made:"© 2026 Junctions · Made in India",
+ preview:"Launch preview · ",today:"Today",todayDot:"Today · ",todaysTrain:"Today's train",todaysTrainC:"Today's train: ",trainC:"Train: ",
+ minLate:m=>`${m} min late`,onTime:"On time",stoppedAt:s=>"Stopped at "+s,didntLeave:s=>"Didn't leave "+s,stopped:"Stopped",
+ inARow:k=>k===1?"day in a row":"days in a row",
+ lsum:s=>`${s.played} journey${s.played===1?"":"s"} · ${s.wins} reached the end · ${s.golden} Golden Ticket${s.golden===1?"":"s"} · best run ${s.best} day${s.best===1?"":"s"}`,
+ goldOnTime:"🎫 Golden Ticket · on time",cont:"Continue",ofCoaches:k=>`${k} of 4 coaches`,ride:"Ride",notPlayed:"Not played",playedLater:" · played later",
+ golden:"Golden Ticket",playJ:"Play Junctions",
+ tGold:"Golden Ticket",tDone:"Journey complete",tJourney:"Journey ticket",tPlatform:"Platform ticket",trainAria:k=>`Your train: ${k} of 4 coaches coupled`,
+ rtGold:s=>"Right on time to "+s+"!",rtLate:(s,m)=>`Reached ${s}, ${m} min late`,rtStop:s=>"Train stopped at "+s,
+ rsLate:k=>`All four coaches coupled. ${k} red signal${k===1?"":"s"} held you up on the way.`,rsGold:"All four coaches coupled, not a single red signal.",rsLost:"Four red signals stopped the train. The missing coaches are shown above.",
+ votes:["Too easy","Just right","Too hard"],voteQ:"How was today's route?",voteThanks:v=>`Thanks! You said today's route was ${v.toLowerCase()}.`,
+ stkToday:k=>`${k===1?"day":"days"} in a row. Come back tomorrow to make it ${k+1}.`,stkPast:"Past days don't change your run. Today's train is the one that counts.",
+ rankGold:k=>`<b>🎫 Golden Ticket!</b> A perfect run, no wrong guesses. You now hold ${k}. `,rankKm:k=>`You've travelled ${k} km with Junctions.`,
+ tmrw:"Tomorrow's train",leavesIn:"leaves in",soon:"Announced soon",nextIn:"Next train leaves in",rideToday:"Ride today's train",
+ tried:"Already tried that one",coupled:"coupled",close:"So close, 3 of 4 · +15 min",red:"Red signal · +15 min",
+ copied:"Copied, paste it in your group!",noCopy:"Couldn't copy here",
+ late:"Running a little late",lateP:"Today's train is running a little late. It will arrive in a few minutes, and this page will refresh by itself.",loading:"Loading today's train…",
+ connecting:"Connecting to your account…",signedAs:n=>"Signed in as "+n,signedIn:"Signed in",synced:". Streak synced on every device.",savedHere:"Saved on this browser.",
+ noReach:"Couldn't reach your account. Playing on this browser for now.",signedOk:"Signed in. Your streak is saved to your account.",noSign:"Sign-in isn't available here. You can keep playing as a guest.",signedOutT:"Signed out. Progress stays on this browser."
+},
+hi:{
+ coach:["जनरल","स्लीपर","एसी 3 टियर","फ़र्स्ट क्लास"],
+ lv:["सबसे कठिन रूट","आसान रूट","आसान रूट","मध्यम रूट","मध्यम रूट","कठिन रूट","कठिन रूट"],
+ loc:"hi-IN",km:"km",kmTrav:"km का सफ़र",signIn:"साइन इन",signOut:"साइन आउट",
+ how:"ऐसे 4 टिकट चुनें जो आपस में जुड़े हों। हर सही ग्रुप से एक डिब्बा जुड़ता है और ट्रेन एक स्टेशन आगे बढ़ती है। गलत जवाब पर सिग्नल लाल होता है और ट्रेन 15 मिनट लेट होती है। 4 लाल सिग्नल पर ट्रेन रुक जाती है।",
+ shuf:"फेंटें",clr:"हटाएँ",sigs:"सिग्नल",pick4:"4 टिकट चुनें",pickMore:k=>`${k} टिकट और चुनें`,couple:"यह डिब्बा जोड़ें",
+ wa:"WhatsApp पर शेयर करें",copy:"नतीजा कॉपी करें",
+ nudge:"आपकी लगातार जीत बन रही है। साइन इन करें ताकि फ़ोन बदलने या ब्राउज़र साफ़ करने पर भी यह न खोए।",
+ logH:"आपकी यात्रा डायरी",
+ fine:"हर आधी रात एक नई ट्रेन चलती है। लगातार दिनों की गिनती बनाए रखने के लिए उसी दिन पहेली पूरी करें, चाहे जीतें या हारें। सोमवार के रूट आसान होते हैं और हफ़्ते के साथ कठिन होते जाते हैं।",
+ about:"Junctions के बारे में",
+ aboutP:"Junctions रोज़ की एक भारतीय शब्द पहेली है। 16 टिकटों में चार-चार के चार ग्रुप ढूँढें। हर सही ग्रुप से एक डिब्बा (जनरल, स्लीपर, एसी 3 टियर, फ़र्स्ट क्लास) जुड़ता है और ट्रेन एक स्टेशन आगे बढ़ती है। गलत जवाब लाल सिग्नल है और ट्रेन 15 मिनट लेट होती है। बिना लाल सिग्नल के पूरा करें तो गोल्डन टिकट मिलता है। हर आधी रात नई ट्रेन चलती है, और सोमवार के रूट सबसे आसान होते हैं।",
+ contact:"संपर्क",contactP:'कोई आइडिया, पहेली का सुझाव, या कोई ग्रुप जो आपको ठीक नहीं लगा? लिखें <a href="mailto:hello@junctions.co.in">hello@junctions.co.in</a> पर।',
+ privacy:"प्राइवेसी",privP1:"आपकी प्रगति, लगातार दिन और गोल्डन टिकट सिर्फ़ आपके डिवाइस के इसी ब्राउज़र में सेव होते हैं।",
+ privP2:"पहेलियाँ बेहतर बनाने के लिए हम GoatCounter से गुमनाम गिनती करते हैं: जैसे आज कितने लोगों ने पूरा किया, कौन सा ग्रुप सबसे कठिन था, और आपकी अंदाज़न जगह, डिवाइस और ब्राउज़र। हम कुकी इस्तेमाल नहीं करते, नाम, नंबर या कॉन्टैक्ट नहीं लेते, और डेटा कभी नहीं बेचते।",
+ optOut:"मेरे खेल न गिनें",optIn:"मेरे खेल फिर से गिनें",optDone:"हो गया। इस डिवाइस पर आपके खेल नहीं गिने जाएँगे।",
+ made:"© 2026 Junctions · भारत में बना",
+ preview:"लॉन्च प्रीव्यू · ",today:"आज",todayDot:"आज · ",todaysTrain:"आज की ट्रेन",todaysTrainC:"आज की ट्रेन: ",trainC:"ट्रेन: ",
+ minLate:m=>`${m} मिनट लेट`,onTime:"समय पर",stoppedAt:s=>s+" पर रुकी",didntLeave:s=>s+" से नहीं चली",stopped:"रुक गई",
+ inARow:k=>"दिन लगातार",
+ lsum:s=>`${s.played} यात्राएँ · ${s.wins} मंज़िल तक · ${s.golden} गोल्डन टिकट · सबसे लंबी लगातार ${s.best} दिन`,
+ goldOnTime:"🎫 गोल्डन टिकट · समय पर",cont:"जारी रखें",ofCoaches:k=>`4 में से ${k} डिब्बे`,ride:"सवार हों",notPlayed:"नहीं खेला",playedLater:" · बाद में खेला",
+ golden:"गोल्डन टिकट",playJ:"Junctions खेलें",
+ tGold:"गोल्डन टिकट",tDone:"यात्रा पूरी",tJourney:"यात्रा टिकट",tPlatform:"प्लेटफ़ॉर्म टिकट",trainAria:k=>`आपकी ट्रेन: 4 में से ${k} डिब्बे जुड़े`,
+ rtGold:s=>s+" बिल्कुल समय पर!",rtLate:(s,m)=>`${s} पहुँचे, ${m} मिनट लेट`,rtStop:s=>"ट्रेन "+s+" पर रुकी",
+ rsLate:k=>`चारों डिब्बे जुड़ गए। रास्ते में ${k} लाल सिग्नल ने रोका।`,rsGold:"चारों डिब्बे जुड़ गए, एक भी लाल सिग्नल नहीं।",rsLost:"चार लाल सिग्नल ने ट्रेन रोक दी। बचे हुए डिब्बे ऊपर दिखाए गए हैं।",
+ votes:["बहुत आसान","बिल्कुल सही","बहुत कठिन"],voteQ:"आज का रूट कैसा लगा?",voteThanks:v=>`धन्यवाद! आपने कहा आज का रूट ${v} था।`,
+ stkToday:k=>`दिन लगातार। कल फिर आएँ और इसे ${k+1} बनाएँ।`,stkPast:"पुराने दिन आपकी गिनती नहीं बदलते। आज की ट्रेन ही गिनी जाती है।",
+ rankGold:k=>`<b>🎫 गोल्डन टिकट!</b> परफ़ेक्ट खेल, एक भी गलती नहीं। अब आपके पास ${k} हैं। `,rankKm:k=>`आपने Junctions के साथ ${k} km का सफ़र किया है।`,
+ tmrw:"कल की ट्रेन",leavesIn:"चलने में",soon:"जल्द घोषणा",nextIn:"अगली ट्रेन चलने में",rideToday:"आज की ट्रेन पर चलें",
+ tried:"यह पहले ही आज़मा चुके हैं",coupled:"जुड़ा",close:"बस एक कम, 4 में से 3 · +15 मिनट",red:"लाल सिग्नल · +15 मिनट",
+ copied:"कॉपी हो गया, अपने ग्रुप में पेस्ट करें!",noCopy:"यहाँ कॉपी नहीं हो सका",
+ late:"थोड़ी लेट चल रही है",lateP:"आज की ट्रेन थोड़ी लेट है। कुछ मिनट में आ जाएगी, और यह पेज अपने आप रिफ़्रेश होगा।",loading:"आज की ट्रेन आ रही है…",
+ connecting:"आपके अकाउंट से जुड़ रहे हैं…",signedAs:n=>n+" के रूप में साइन इन",signedIn:"साइन इन हैं",synced:"। आपकी गिनती हर डिवाइस पर सिंक है।",savedHere:"इसी ब्राउज़र में सेव है।",
+ noReach:"अकाउंट से नहीं जुड़ सके। अभी इसी ब्राउज़र पर खेल रहे हैं।",signedOk:"साइन इन हो गया। आपकी गिनती अकाउंट में सेव है।",noSign:"यहाँ साइन इन उपलब्ध नहीं है। आप गेस्ट के रूप में खेलते रहें।",signedOutT:"साइन आउट हो गया। प्रगति इसी ब्राउज़र में रहेगी।"
+}};
+const t=(k,...a)=>{const v=S[L][k]??S.en[k];return typeof v==="function"?v(...a):v};
+function applyLang(){
+  document.documentElement.lang=L;
+  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll("[data-th]").forEach(e=>{e.innerHTML=t(e.dataset.th)});
+  document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L));
+}
+ // released puzzles arrive from days.json (see tools/release.mjs)
 const K=[["General",150,"🟧","GS"],["Sleeper",200,"🟩","S1"],["AC 3 Tier",250,"🟦","B1"],["First Class",400,"🟥","H1"]];
 const LV=["Toughest route","Easy route","Easy route","Medium route","Medium route","Hard route","Hard route"]; // by weekday, Sun..Sat
 const canSign=!!window.claude?.use;
@@ -268,15 +355,16 @@ const startDay=new Date(2026,11,19); // Day 1 = Sat 19 Dec 2026; each day after 
 const todayD=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 const dayNum=Math.max(0,Math.round((todayD()-startDay)/864e5));
 const todayPlat=dayNum+1;
-const puz=n=>P[n-1];
+const locP=p=>!p||L!=="hi"||!p.hi?p:{...p,t:p.hi.t||p.t,r:p.hi.r||p.r,g:p.g?p.g.map((g,i)=>[p.hi.g?.[i]||g[0],g[1]]):p.g};
+const puz=n=>locP(P[n-1]);
 const groupOf=(n,w)=>puz(n).g.findIndex(g=>g[1].includes(w));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const dateOf=n=>{const d=new Date(startDay);d.setDate(d.getDate()+n-1);return d};
-const fmt=(n,o)=>dateOf(n).toLocaleDateString("en-IN",o);
-const lvl=n=>LV[dateOf(n).getDay()];
+const fmt=(n,o)=>dateOf(n).toLocaleDateString(t("loc"),o);
+const lvl=n=>t("lv")[dateOf(n).getDay()];
 const kmOf=s=>s.found.reduce((a,i)=>a+K[i][1],0);
 const lateOf=s=>s.miss*15; // each red signal holds the train 15 minutes
-const statusOf=(s,p)=>s.won?(s.miss?`${lateOf(s)} min late`:"On time"):s.found.length?"Stopped at "+p.r[s.found.length]:"Didn't leave "+p.r[0];
+const statusOf=(s,p)=>s.won?(s.miss?t("minLate",lateOf(s)):t("onTime")):s.found.length?t("stoppedAt",p.r[s.found.length]):t("didntLeave",p.r[0]);
 const fk=x=>x.toLocaleString("en-IN");
 const ENG='<svg class="eng" id="eng" viewBox="0 0 58 34" aria-hidden="true"><rect x="2" y="6" width="40" height="20" rx="4" fill="#a82234"/><rect x="2" y="16" width="40" height="3" fill="#f7c600"/><rect x="30" y="2" width="14" height="24" rx="3" fill="#7d1726"/><rect x="33" y="6" width="8" height="7" rx="1.5" fill="#cfe6ff"/><rect x="7" y="9" width="7" height="5" rx="1" fill="#cfe6ff"/><rect x="17" y="9" width="7" height="5" rx="1" fill="#cfe6ff"/><path d="M44 12h8l4 14H44z" fill="#7d1726"/><circle cx="12" cy="28" r="4.5" fill="#1b1d21"/><circle cx="34" cy="28" r="4.5" fill="#1b1d21"/><circle cx="12" cy="28" r="1.5" fill="#f7c600"/><circle cx="34" cy="28" r="1.5" fill="#f7c600"/></svg>';
 
@@ -301,7 +389,7 @@ function pushRemote(n){
 async function connect(interactive){
   if(!canSign)return;
   syncing=true;renderWho();
-  const timer=setTimeout(()=>{if(syncing){syncing=false;renderWho("Couldn't reach your account. Playing on this browser for now.")}},10000);
+  const timer=setTimeout(()=>{if(syncing){syncing=false;renderWho(t("noReach"))}},10000);
   try{
     db=await window.claude.use("db");
     const user=await window.claude.use("user");
@@ -322,22 +410,22 @@ async function connect(interactive){
     clearTimeout(timer);syncing=false;
     if(res[num])st=res[num];
     render();
-    if(interactive)toast("Signed in. Your streak is saved to your account.");
+    if(interactive)toast(t("signedOk"));
   }catch(e){
     clearTimeout(timer);syncing=false;
-    if(e.message==="cache"){renderWho("Couldn't reach your account. Playing on this browser for now.");return}
+    if(e.message==="cache"){renderWho(t("noReach"));return}
     signed=false;lset("junction-acct",null);renderWho();
-    if(interactive)toast("Sign-in isn't available here. You can keep playing as a guest.");
+    if(interactive)toast(t("noSign"));
   }
 }
-function signOut(){signed=false;db=null;uid=null;lset("junction-acct",null);renderWho();toast("Signed out. Progress stays on this browser.")}
+function signOut(){signed=false;db=null;uid=null;lset("junction-acct",null);renderWho();toast(t("signedOutT"))}
 function renderWho(msg){
   const b=$("sign");
   $("who").classList.toggle("hide",!signAvail);
-  if(syncing){$("whoT").textContent="Connecting to your account…";b.style.display="none";return}
+  if(syncing){$("whoT").textContent=t("connecting");b.style.display="none";return}
   b.style.display="";
-  if(signed&&uid){$("whoT").textContent=(uname?"Signed in as "+uname:"Signed in")+". Streak synced on every device.";b.textContent="Sign out";b.className="ghost"}
-  else{$("whoT").textContent=msg||"Saved on this browser.";b.textContent="Sign in";b.className=""}
+  if(signed&&uid){$("whoT").textContent=(uname?t("signedAs",uname):t("signedIn"))+t("synced");b.textContent=t("signOut");b.className="ghost"}
+  else{$("whoT").textContent=msg||t("savedHere");b.textContent=t("signIn");b.className=""}
   $("nudge").classList.toggle("hide",!(signAvail&&!signed&&st?.over&&stats().played>=3));
 }
 
@@ -357,19 +445,19 @@ function stats(){
 let num=todayPlat,st=null,sel=[];
 let flash=null;
 function toast(m,html){flash=html||esc(m);clearTimeout(toast.h);paintSub();toast.h=setTimeout(()=>{flash=null;paintSub()},1600)}
-function paintSub(){const b=$("sub");if(!b)return;b.classList.toggle("flash",!!flash);if(flash){b.innerHTML=flash;b.disabled=true;return}b.disabled=sel.length!==4;b.textContent=sel.length===4?"Couple this coach":sel.length?`Pick ${4-sel.length} more ticket${4-sel.length===1?"":"s"}`:"Pick 4 tickets"}
-function coach(i,rev){const g=puz(num).g[i];return`<div class="coach${rev?" rev":""}" style="background:var(--c${i})"><div class="top"><h3>${esc(g[0])}</h3><small><em>${K[i][3]}</em>${K[i][0]}</small></div><div class="win">${g[1].map(w=>`<span>${esc(w)}</span>`).join("")}</div></div>`}
+function paintSub(){const b=$("sub");if(!b)return;b.classList.toggle("flash",!!flash);if(flash){b.innerHTML=flash;b.disabled=true;return}b.disabled=sel.length!==4;b.textContent=sel.length===4?t("couple"):sel.length?t("pickMore",4-sel.length):t("pick4")}
+function coach(i,rev){const g=puz(num).g[i];return`<div class="coach${rev?" rev":""}" style="background:var(--c${i})"><div class="top"><h3>${esc(g[0])}</h3><small><em>${K[i][3]}</em>${t("coach")[i]}</small></div><div class="win">${g[1].map(w=>`<span>${esc(w)}</span>`).join("")}</div></div>`}
 function openP(n){num=n;sel=[];st=res[n]||fresh(n);render();window.scrollTo?.({top:0,behavior:"smooth"})}
 function persist(remote){res[num]=st;lset(KEY(num),st);if(remote)pushRemote(num)}
 
 function renderRoute(){
   const p=puz(num),r=p.r,at=st.found.length;
-  $("tname").textContent=(num===todayPlat?"Today's train: ":"Train: ")+p.t;
+  $("tname").textContent=(num===todayPlat?t("todaysTrainC"):t("trainC"))+p.t;
   $("rname").textContent=r[0]+" → "+r[4];
-  $("km").textContent=fk(kmOf(st))+" km";
+  $("km").textContent=fk(kmOf(st))+" "+t("km");
   const line=$("line");
-  if(!line.firstChild||line.dataset.n!=num){
-    line.dataset.n=num;
+  if(!line.firstChild||line.dataset.n!=num+L){
+    line.dataset.n=num+L;
     line.innerHTML='<div class="track"></div><div class="done" id="done"></div>'+r.map((s,i)=>`<div class="stn" style="left:${i*25}%"><span>${esc(s)}</span></div>`).join("")+ENG;
   }
   line.querySelectorAll(".stn").forEach((s,i)=>s.classList.toggle("on",i<=at));
@@ -380,7 +468,7 @@ function renderRoute(){
 function render(){
   const s=stats(),veteran=s.played>0;
   $("dt").textContent=fmt(num,{weekday:"short",day:"numeric",month:"short"});
-  $("lvl").textContent=(todayD()<startDay?"Launch preview · ":num===todayPlat?"Today · ":"")+lvl(num);
+  $("lvl").textContent=(todayD()<startDay?t("preview"):num===todayPlat?t("todayDot"):"")+lvl(num);
   renderRoute();
   const rest=[0,1,2,3].filter(i=>!st.found.includes(i));
   let h=st.found.map(i=>coach(i,false)).join("");
@@ -396,23 +484,23 @@ function render(){
   $("how").classList.toggle("hide",veteran);
   $("stk").textContent=s.streak;
   $("tkm").textContent=fk(s.km);
-  $("stkT").textContent=s.streak===1?"day in a row":"days in a row";
+  $("stkT").textContent=t("inARow",s.streak);
   renderLog(s);renderRes(s);renderWho();
   window.claude?.hot?.snapshot?.(()=>({num,sel}));
 }
 function lamps(){$("lamps").innerHTML=[0,1,2,3].map(i=>`<span class="lamp${i<st.miss?" out":""}"></span>`).join("")}
 
 function renderLog(s){
-  $("lsum").textContent=`${s.played} journey${s.played===1?"":"s"} · ${s.wins} reached the end · ${s.golden} Golden Ticket${s.golden===1?"":"s"} · best run ${s.best} day${s.best===1?"":"s"}`;
+  $("lsum").textContent=t("lsum",s);
   let h="";
   for(let n=todayPlat;n>=1;n--){
     if(!puz(n))continue;
     const r=res[n],p=puz(n);
     let right;
-    if(r?.over)right=`<div class="r ${r.won?"w":"l"}">${fk(kmOf(r))} km<small>${r.won?(r.miss===0?"🎫 Golden Ticket · on time":esc(statusOf(r,p))):esc(statusOf(r,p))}</small></div>`;
-    else if(r?.guesses.length)right=`<div class="r">Continue<small>${r.found.length} of 4 coaches</small></div>`;
-    else right=`<div class="r">Ride<small>${n===todayPlat?"Today's train":"Not played"}</small></div>`;
-    h+=`<button class="row${n===num?" cur":""}" data-n="${n}"><div class="no">${fmt(n,{day:"numeric"})}<small>${esc(fmt(n,{month:"short"}))}</small></div><div class="mid"><b>${esc(p.t)}</b><span>${esc(p.r[0])} → ${esc(p.r[4])}${r?.over&&!onDay(n)?" · played later":""}</span></div>${right}</button>`;
+    if(r?.over)right=`<div class="r ${r.won?"w":"l"}">${fk(kmOf(r))} ${t("km")}<small>${r.won?(r.miss===0?t("goldOnTime"):esc(statusOf(r,p))):esc(statusOf(r,p))}</small></div>`;
+    else if(r?.guesses.length)right=`<div class="r">${t("cont")}<small>${t("ofCoaches",r.found.length)}</small></div>`;
+    else right=`<div class="r">${t("ride")}<small>${n===todayPlat?t("todaysTrain"):t("notPlayed")}</small></div>`;
+    h+=`<button class="row${n===num?" cur":""}" data-n="${n}"><div class="no">${fmt(n,{day:"numeric"})}<small>${esc(fmt(n,{month:"short"}))}</small></div><div class="mid"><b>${esc(p.t)}</b><span>${esc(p.r[0])} → ${esc(p.r[4])}${r?.over&&!onDay(n)?t("playedLater"):""}</span></div>${right}</button>`;
   }
   $("log").innerHTML=h;
 }
@@ -420,19 +508,19 @@ function renderLog(s){
 const journeyLine=s=>s.guesses.map(g=>/^(\d)\1\1\1$/.test(g)?K[+g[0]][2]:"✖️").join("")||"✖️";
 function shareText(){
   const gold=st.won&&st.miss===0;
-  return`Junctions #${num}${gold?" · 🎫 Golden Ticket":""}\n${journeyLine(st)}\n${fk(kmOf(st))} km · ${st.won?statusOf(st,puz(num)):"Stopped"}\n${SITE||"Play Junctions"}`;
+  return`Junctions #${num}${gold?" · 🎫 "+t("golden"):""}\n${journeyLine(st)}\n${fk(kmOf(st))} ${t("km")} · ${st.won?statusOf(st,puz(num)):t("stopped")}\n${SITE||t("playJ")}`;
 }
 function ticketHTML(){
   const p=puz(num),gold=st.won&&st.miss===0,W=72;
-  let svg=`<svg viewBox="0 0 370 62" role="img" aria-label="Your train: ${st.found.length} of 4 coaches coupled">`;
+  let svg=`<svg viewBox="0 0 370 62" role="img" aria-label="${esc(t("trainAria",st.found.length))}">`;
   svg+=`<g transform="translate(0,6) scale(1.05)">${ENG.replace(/<svg[^>]*>|<\/svg>/g,"")}</g>`;
   for(let i=0;i<4;i++){const x=66+i*W,c=st.found[i];
     svg+=c!==undefined
       ?`<rect x="${x}" y="10" width="${W-8}" height="34" rx="6" fill="var(--c${c})" stroke="#111" stroke-width="2"/><rect x="${x+6}" y="16" width="${W-20}" height="9" rx="2" fill="rgba(255,255,255,.85)"/><text x="${x+(W-8)/2}" y="40" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="12" fill="#fff">${K[c][3]}</text><circle cx="${x+14}" cy="48" r="6" fill="#1b1d21"/><circle cx="${x+W-22}" cy="48" r="6" fill="#1b1d21"/>`
       :`<rect x="${x}" y="10" width="${W-8}" height="34" rx="6" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-dasharray="5 4"/>`;}
   svg+=`<line x1="0" y1="56" x2="370" y2="56" stroke="#111" stroke-width="2"/></svg>`;
-  const title=gold?"Golden Ticket":st.won?"Journey complete":st.found.length?"Journey ticket":"Platform ticket";
-  return`<div class="th"><b>JUNCTIONS</b><span>#${num} · ${esc(fmt(num,{day:"numeric",month:"short",year:"numeric"}))}</span></div><h3>${gold?"🎫 ":""}${title}</h3><div class="rt">${esc(p.t)} · ${esc(p.r[0])} → ${esc(st.won?p.r[4]:p.r[st.found.length])}</div>${svg}<div class="tf"><b>${fk(kmOf(st))} <span>km · ${esc(st.won?statusOf(st,p):"Stopped")}</span></b><span class="lm">${[0,1,2,3].map(i=>`<i class="${i<st.miss?"out":""}"></i>`).join("")}</span></div><div class="site">junctions.co.in</div>`;
+  const title=gold?t("tGold"):st.won?t("tDone"):st.found.length?t("tJourney"):t("tPlatform");
+  return`<div class="th"><b>JUNCTIONS</b><span>#${num} · ${esc(fmt(num,{day:"numeric",month:"short",year:"numeric"}))}</span></div><h3>${gold?"🎫 ":""}${title}</h3><div class="rt">${esc(p.t)} · ${esc(p.r[0])} → ${esc(st.won?p.r[4]:p.r[st.found.length])}</div>${svg}<div class="tf"><b>${fk(kmOf(st))} <span>${t("km")} · ${esc(st.won?statusOf(st,p):t("stopped"))}</span></b><span class="lm">${[0,1,2,3].map(i=>`<i class="${i<st.miss?"out":""}"></i>`).join("")}</span></div><div class="site">junctions.co.in</div>`;
 }
 function renderRes(s){
   const r=$("res");if(!st.over){r.style.display="none";return}
@@ -441,27 +529,27 @@ function renderRes(s){
   $("tkt").innerHTML=ticketHTML();
   const p=puz(num),today=num===todayPlat;
   $("rsm").textContent=`${fmt(num,{weekday:"short",day:"numeric",month:"short"})} · ${p.t}`;
-  $("rt").textContent=st.won?(st.miss===0?"Right on time to "+p.r[4]+"!":`Reached ${p.r[4]}, ${lateOf(st)} min late`):st.found.length?"Train stopped at "+p.r[st.found.length]:"Didn't leave "+p.r[0];
-  $("rkm").innerHTML=fk(kmOf(st))+' <span>km</span>';
-  $("rs").textContent=st.won?(st.miss?`All four coaches coupled. ${st.miss} red signal${st.miss===1?"":"s"} held you up on the way.`:"All four coaches coupled, not a single red signal."):"Four red signals stopped the train. The missing coaches are shown above.";
-  const V=[["too-easy","Too easy"],["just-right","Just right"],["too-hard","Too hard"]];
-  $("vote").innerHTML=today?(st.vote?`<p>Thanks! You said today's route was ${esc((V.find(v=>v[0]===st.vote)||["",""])[1].toLowerCase())}.</p>`:`<p>How was today's route?</p><div>${V.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join("")}</div>`):"";
+  $("rt").textContent=st.won?(st.miss===0?t("rtGold",p.r[4]):t("rtLate",p.r[4],lateOf(st))):st.found.length?t("rtStop",p.r[st.found.length]):t("didntLeave",p.r[0]);
+  $("rkm").innerHTML=fk(kmOf(st))+' <span>'+t("km")+'</span>';
+  $("rs").textContent=st.won?(st.miss?t("rsLate",st.miss):t("rsGold")):t("rsLost");
+  const V=["too-easy","just-right","too-hard"].map((k,i)=>[k,t("votes")[i]]);
+  $("vote").innerHTML=today?(st.vote?`<p>${esc(t("voteThanks",(V.find(v=>v[0]===st.vote)||["",""])[1]))}</p>`:`<p>${t("voteQ")}</p><div>${V.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join("")}</div>`):"";
   $("rstk").textContent=s.streak;
-  $("rstkT").textContent=today?`${s.streak===1?"day":"days"} in a row. Come back tomorrow to make it ${s.streak+1}.`:"Past days don't change your run. Today's train is the one that counts.";
+  $("rstkT").textContent=today?t("stkToday",s.streak):t("stkPast");
   const gold=st.won&&st.miss===0;
-  $("rrank").innerHTML=(gold?`<b>🎫 Golden Ticket!</b> A perfect run, no wrong guesses. You now hold ${s.golden}. `:"")+`You've travelled ${fk(s.km)} km with Junctions.`;
+  $("rrank").innerHTML=(gold?t("rankGold",s.golden):"")+t("rankKm",fk(s.km));
   $("wa").href="https://wa.me/?text="+encodeURIComponent(shareText());
-  const t=puz(todayPlat+1)||NEXT;
+  const nx=puz(todayPlat+1)||locP(NEXT);
   $("tmrw").innerHTML=today
-    ?(t?`<small>Tomorrow's train · ${esc(lvl(todayPlat+1))}</small><b>${esc(t.t)}</b><span>${esc(t.r[0])} → ${esc(t.r[4])} · leaves in <strong id="cd">--:--:--</strong></span>`:`<small>Tomorrow's train</small><b>Announced soon</b><span>Next train leaves in <strong id="cd">--:--:--</strong></span>`)
-    :`<small>Today's train</small><b>${esc(puz(todayPlat).t)}</b><span>${esc(puz(todayPlat).r[0])} → ${esc(puz(todayPlat).r[4])}</span><div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="goToday">Ride today's train</button></div>`;
+    ?(nx?`<small>${t("tmrw")} · ${esc(lvl(todayPlat+1))}</small><b>${esc(nx.t)}</b><span>${esc(nx.r[0])} → ${esc(nx.r[4])} · ${t("leavesIn")} <strong id="cd">--:--:--</strong></span>`:`<small>${t("tmrw")}</small><b>${t("soon")}</b><span>${t("nextIn")} <strong id="cd">--:--:--</strong></span>`)
+    :`<small>${t("todaysTrain")}</small><b>${esc(puz(todayPlat).t)}</b><span>${esc(puz(todayPlat).r[0])} → ${esc(puz(todayPlat).r[4])}</span><div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="goToday">${t("rideToday")}</button></div>`;
   tick();
 }
 
 function submit(){
   if(sel.length!==4||st.over)return;
   const key=sel.slice().sort().join("|");
-  if(st.tried.includes(key)){toast("Already tried that one");return}
+  if(st.tried.includes(key)){toast(t("tried"));return}
   const gs=sel.map(w=>groupOf(num,w));
   st.tried.push(key);st.guesses.push(gs.join(""));
   if(st.guesses.length===1){st.t0=Date.now();ev(`start/${num}`)}
@@ -471,11 +559,11 @@ function submit(){
     st.found.push(gs[0]);st.order=st.order.filter(w=>!sel.includes(w));sel=[];
     ev(`solved/${num}/${K[gs[0]][3]}/${st.found.length}`);
     if(st.found.length===4){st.won=true;finish()}
-    else toast("",`<b>${K[gs[0]][3]}</b> coupled <span class="dots">${[0,1,2,3].map(i=>`<i class="${i<st.found.length?"on":""}"></i>`).join("")}</span>`);
+    else toast("",`<b>${K[gs[0]][3]}</b> ${t("coupled")} <span class="dots">${[0,1,2,3].map(i=>`<i class="${i<st.found.length?"on":""}"></i>`).join("")}</span>`);
     persist(true);render();
   }else{
     st.miss++;
-    if(top===3)toast("So close, 3 of 4 · +15 min");else toast("Red signal · +15 min");
+    if(top===3)toast(t("close"));else toast(t("red"));
     if(st.miss>=4){sel=[];finish();persist(true);setTimeout(render,400);return}
     persist(true);
     document.querySelectorAll(".tile.on").forEach(t=>{t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")});
@@ -504,12 +592,14 @@ addEventListener("pagehide",()=>{if(st&&!st.over&&st.guesses.length)ev(`quit/${n
 $("vote").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||st.vote)return;st.vote=b.dataset.v;ev(`vote/${num}/${st.vote}`);persist(true);render()});
 $("tmrw").addEventListener("click",e=>{if(e.target.id==="goToday")openP(todayPlat)});
 $("wa").addEventListener("click",()=>ev(`share/whatsapp${st.won&&!st.miss?"/golden":""}`));
-$("copy").addEventListener("click",async()=>{ev("share/copy");try{await navigator.clipboard.writeText(shareText());toast("Copied, paste it in your group!")}catch(e){toast("Couldn't copy here")}});
+$("copy").addEventListener("click",async()=>{ev("share/copy");try{await navigator.clipboard.writeText(shareText());toast(t("copied"))}catch(e){toast(t("noCopy"))}});
 $("sign").addEventListener("click",()=>{signed&&uid?signOut():connect(true)});
 $("sign2").addEventListener("click",()=>connect(true));
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&sel.length===4)submit()});
-function paintOpt(){$("optBtn").textContent=optedOut()?"Count my plays again":"Don't count my plays"}
-$("optBtn").addEventListener("click",()=>{if(optedOut()){try{localStorage.removeItem(OPT)}catch(e){};gcLoad()}else{ev("optout");try{localStorage.setItem(OPT,"1")}catch(e){};toast("Done. Your plays aren't counted on this device.")}paintOpt()});
+function paintOpt(){$("optBtn").textContent=optedOut()?t("optIn"):t("optOut")}
+$("optBtn").addEventListener("click",()=>{if(optedOut()){try{localStorage.removeItem(OPT)}catch(e){};gcLoad()}else{ev("optout");try{localStorage.setItem(OPT,"1")}catch(e){};toast(t("optDone"))}paintOpt()});
+$("lang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.l===L)return;L=b.dataset.l;lset(LANGK,L);ev("lang-switch/"+L);applyLang();paintOpt();if(st)render();else if(!puz(todayPlat))late()});
+applyLang();
 paintOpt();
 
 function tick(){const c=$("cd");if(!c)return;const now=new Date(),m=todayD();m.setDate(m.getDate()+1);const s=Math.max(0,Math.floor((m-now)/1000));const p=x=>String(x).padStart(2,"0");c.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
@@ -517,14 +607,14 @@ setInterval(tick,1000);
 
 function decodeDays(j){const bin=atob(j.d),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes).split("").reverse().join(""))}
 async function loadDays(){const r=await fetch("days.json?d="+todayD().getTime(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const x=decodeDays(await r.json());P=x.days||[];NEXT=x.next||null}
-function late(){$("dt").textContent=fmt(todayPlat,{weekday:"short",day:"numeric",month:"short"});$("lvl").textContent="Today";$("tname").textContent="Today's train";$("rname").textContent="Running a little late";$("km").textContent="";$("line").innerHTML="";$("play").style.display="none";$("grid").innerHTML='<p class="wait">Today\'s train is running a little late. It will arrive in a few minutes, and this page will refresh by itself.</p>'}
+function late(){$("dt").textContent=fmt(todayPlat,{weekday:"short",day:"numeric",month:"short"});$("lvl").textContent=t("today");$("tname").textContent=t("todaysTrain");$("rname").textContent=t("late");$("km").textContent="";$("line").innerHTML="";$("play").style.display="none";$("grid").innerHTML='<p class="wait">'+esc(t("lateP"))+'</p>'}
 function dailyPing(){if(!SITE||optedOut())return;const today=todayD().getTime();let first=+lget("junction-first")||0;if(!first){first=today;lset("junction-first",first)}if(lget("junction-ping")===today)return;lset("junction-ping",today);const k=Math.round((today-first)/864e5);ev("retention/"+(k===0?"day-0-new":k===1?"day-1":k===2?"day-2":k<7?"day-3-6":k<14?"day-7-13":k<30?"day-14-29":"day-30-plus"));ev("env/"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
   const now=new Date(),ua=navigator.userAgent||"";
   ev("when/hour-"+String(now.getHours()).padStart(2,"0"));ev("when/"+["sun","mon","tue","wed","thu","fri","sat"][now.getDay()]);
   ev("via/"+(/Instagram/i.test(ua)?"instagram":/LinkedInApp/i.test(ua)?"linkedin":/FBAN|FBAV|FB_IAB/i.test(ua)?"facebook":/WhatsApp/i.test(ua)?"whatsapp":"browser"));
   ev("device/"+(/Mobi|Android|iPhone/i.test(ua)?"mobile":"desktop"));
-  ev("mode/"+(matchMedia("(display-mode: standalone)").matches||navigator.standalone?"home-screen-app":"browser"))}
-const start=async d=>{$("grid").innerHTML='<p class="wait">Loading today\'s train…</p>';gcLoad();
+  ev("lang/"+L);ev("mode/"+(matchMedia("(display-mode: standalone)").matches||navigator.standalone?"home-screen-app":"browser"))}
+const start=async d=>{$("grid").innerHTML='<p class="wait">'+esc(t("loading"))+'</p>';gcLoad();
   try{await loadDays()}catch(e){}
   if(!puz(todayPlat)){late();setTimeout(()=>start(d),60000);return}
   $("play").style.display="";dailyPing();
