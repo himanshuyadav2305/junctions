@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.2.2 — 21 Dec 2026
+- **Fairer puzzles from 22 Dec:** 15 words in upcoming puzzles replaced so that no word genuinely fits two groups. Only `tools/bank.enc.json` changed.
+
 ## v1.2.1 — 20 Dec 2026
 - **More reliable nightly release:** the release now runs every 30 minutes from 21:07 to 00:37 IST instead of three times, because GitHub often starts timed runs hours late.
 
