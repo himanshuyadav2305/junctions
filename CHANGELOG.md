@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.2.4 — 23 Dec 2026
+- **Puzzle ready well before midnight:** GitHub started the nightly release runs 5 to 6 hours late on 21 and 22 Dec, so the new puzzle only appeared around 2:30 to 4:30 am. The release now includes the next day's puzzle from noon IST (players still see it only at midnight) and runs every hour from 12:07 IST to 01:07 IST.
+
 ## v1.2.2 — 21 Dec 2026
 - **Fairer puzzles from 22 Dec:** 15 words in upcoming puzzles replaced so that no word genuinely fits two groups. Only `tools/bank.enc.json` changed.
 

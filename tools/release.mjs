@@ -1,6 +1,6 @@
 // Runs on GitHub Actions. Decrypts the bank with the BANK_KEY secret and writes <out>/days.json
-// containing only puzzles whose date has arrived in India (plus a 3-hour head start so they are
-// live by midnight IST), and the NAME and ROUTE of the next train for the "tomorrow" teaser.
+// containing only puzzles whose date has arrived in India (plus a 12-hour head start so they are
+// live by midnight IST even when GitHub starts timed runs hours late), and the NAME and ROUTE of the next train for the "tomorrow" teaser.
 // Usage: BANK_KEY="$(cat private.pem)" node tools/release.mjs _site
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {privateDecrypt,createDecipheriv,constants} from "node:crypto";
@@ -12,7 +12,7 @@ const key=privateDecrypt({key:pem,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepH
 const d=createDecipheriv("aes-256-gcm",key,Buffer.from(enc.iv,"base64"));
 d.setAuthTag(Buffer.from(enc.tag,"base64"));
 const bank=JSON.parse(Buffer.concat([d.update(Buffer.from(enc.data,"base64")),d.final()]).toString("utf8"));
-const IST=5.5*3600e3,HEAD=3*3600e3;
+const IST=5.5*3600e3,HEAD=12*3600e3;
 const ymd=ms=>new Date(ms).toISOString().slice(0,10);
 const target=process.env.RELEASE_DATE||ymd(Date.now()+IST+HEAD);
 const dayIdx=Math.round((Date.parse(target)-Date.parse(bank.start))/864e5); // 0 = first day

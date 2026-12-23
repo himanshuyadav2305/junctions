@@ -1,21 +1,27 @@
 # Builds and publishes junctions.co.in.
-# Runs on every push to main, and many times between 21:00 IST and midnight so the
-# next day's puzzle is live at 00:00 even when GitHub starts timed runs late
-# (each run is safe to repeat; release.mjs gives a 3-hour head start).
+# Runs on every push to main, and every hour from 12:07 IST to 01:07 IST. release.mjs
+# includes the next day's puzzle from noon IST (players only see it at midnight), so the
+# puzzle is ready even when GitHub starts timed runs several hours late.
 name: Deploy Junctions
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "37 15 * * *"  # 21:07 IST
-    - cron: "7 16 * * *"   # 21:37 IST
-    - cron: "37 16 * * *"  # 22:07 IST
-    - cron: "7 17 * * *"   # 22:37 IST
-    - cron: "37 17 * * *"  # 23:07 IST
-    - cron: "7 18 * * *"   # 23:37 IST
-    - cron: "37 18 * * *"  # 00:07 IST (backup)
-    - cron: "7 19 * * *"   # 00:37 IST (backup)
+    - cron: "37 6 * * *"   # 12:07 IST
+    - cron: "37 7 * * *"   # 13:07 IST
+    - cron: "37 8 * * *"   # 14:07 IST
+    - cron: "37 9 * * *"   # 15:07 IST
+    - cron: "37 10 * * *"   # 16:07 IST
+    - cron: "37 11 * * *"   # 17:07 IST
+    - cron: "37 12 * * *"   # 18:07 IST
+    - cron: "37 13 * * *"   # 19:07 IST
+    - cron: "37 14 * * *"   # 20:07 IST
+    - cron: "37 15 * * *"   # 21:07 IST
+    - cron: "37 16 * * *"   # 22:07 IST
+    - cron: "37 17 * * *"   # 23:07 IST
+    - cron: "37 18 * * *"   # 00:07 IST
+    - cron: "37 19 * * *"   # 01:07 IST
   workflow_dispatch:
 
 permissions:
