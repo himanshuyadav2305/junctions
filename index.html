@@ -102,6 +102,7 @@ main{padding-bottom:40px}
 .win{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 .win span{background:rgba(255,255,255,.92);color:#16181c;border-radius:4px;padding:4px 2px;text-align:center;font-family:Archivo,sans-serif;font-weight:700;font-stretch:72%;font-size:14px;text-transform:uppercase;overflow-wrap:anywhere}
 .coach.rev{opacity:.8}
+.win mark{background:var(--sign);color:#111;border-radius:2px;padding:0 1px;box-shadow:0 0 0 1px #111}
 @keyframes roll{from{transform:translateX(-30px);opacity:0}}
 .sig{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 12px;color:var(--mute);font-size:15px}
 .lamp{width:16px;height:16px;border-radius:50%;background:#2fae5a;box-shadow:0 0 0 3px light-dark(#1d2024,#000)}
@@ -355,7 +356,7 @@ const startDay=new Date(2026,11,19); // Day 1 = Sat 19 Dec 2026; each day after 
 const todayD=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 const dayNum=Math.max(0,Math.round((todayD()-startDay)/864e5));
 const todayPlat=dayNum+1;
-const locP=p=>!p||L!=="hi"||!p.hi?p:{...p,t:p.hi.t||p.t,r:p.hi.r||p.r,g:p.g?p.g.map((g,i)=>[p.hi.g?.[i]||g[0],g[1]]):p.g};
+const locP=p=>!p||L!=="hi"||!p.hi?p:{...p,t:p.hi.t||p.t,r:p.hi.r||p.r,g:p.g?p.g.map((g,i)=>[p.hi.g?.[i]||g[0],...g.slice(1)]):p.g};
 const puz=n=>locP(P[n-1]);
 const groupOf=(n,w)=>puz(n).g.findIndex(g=>g[1].includes(w));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -446,7 +447,8 @@ let num=todayPlat,st=null,sel=[];
 let flash=null;
 function toast(m,html){flash=html||esc(m);clearTimeout(toast.h);paintSub();toast.h=setTimeout(()=>{flash=null;paintSub()},1600)}
 function paintSub(){const b=$("sub");if(!b)return;b.classList.toggle("flash",!!flash);if(flash){b.innerHTML=flash;b.disabled=true;return}b.disabled=sel.length!==4;b.textContent=sel.length===4?t("couple"):sel.length?t("pickMore",4-sel.length):t("pick4")}
-function coach(i,rev){const g=puz(num).g[i];return`<div class="coach${rev?" rev":""}" style="background:var(--c${i})"><div class="top"><h3>${esc(g[0])}</h3><small><em>${K[i][3]}</em>${t("coach")[i]}</small></div><div class="win">${g[1].map(w=>`<span>${esc(w)}</span>`).join("")}</div></div>`}
+function hl(w,h){const k=h?w.toLowerCase().indexOf(String(h).toLowerCase()):-1;return k<0?esc(w):esc(w.slice(0,k))+"<mark>"+esc(w.slice(k,k+h.length))+"</mark>"+esc(w.slice(k+h.length))}
+function coach(i,rev){const g=puz(num).g[i];return`<div class="coach${rev?" rev":""}" style="background:var(--c${i})"><div class="top"><h3>${esc(g[0])}</h3><small><em>${K[i][3]}</em>${t("coach")[i]}</small></div><div class="win">${g[1].map((w,j)=>`<span>${hl(w,g[2]?.[j])}</span>`).join("")}</div></div>`}
 function openP(n){num=n;sel=[];st=res[n]||fresh(n);render();window.scrollTo?.({top:0,behavior:"smooth"})}
 function persist(remote){res[num]=st;lset(KEY(num),st);if(remote)pushRemote(num)}
 

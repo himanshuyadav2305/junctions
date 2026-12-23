@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.2.5 — 23 Dec 2026
+- **Hidden parts highlighted on reveal:** when a hidden-word or "starts with" group is solved or revealed, the hidden part of each word is marked in yellow, so players see the trick at a glance.
+
 ## v1.2.4 — 23 Dec 2026
 - **Puzzle ready well before midnight:** GitHub started the nightly release runs 5 to 6 hours late on 21 and 22 Dec, so the new puzzle only appeared around 2:30 to 4:30 am. The release now includes the next day's puzzle from noon IST (players still see it only at midnight) and runs every hour from 12:07 IST to 01:07 IST.
 
