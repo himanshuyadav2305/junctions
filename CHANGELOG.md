@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.2.6 — 28 Dec 2026
+- **Long station names wrap** onto two lines instead of overlapping the next station (for example "Chennai Central").
+
 ## v1.2.5 — 23 Dec 2026
 - **Hidden parts highlighted on reveal:** when a hidden-word or "starts with" group is solved or revealed, the hidden part of each word is marked in yellow, so players see the trick at a glance.
 
