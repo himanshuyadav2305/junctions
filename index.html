@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Junctions</title>
+<meta name="description" content="16 words, 4 hidden groups, one train journey. Free, no login, a new puzzle every midnight.">
+<link rel="canonical" href="https://junctions.co.in/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://junctions.co.in/">
+<meta property="og:site_name" content="Junctions">
+<meta property="og:title" content="Junctions: the daily Indian word puzzle">
+<meta property="og:description" content="16 words, 4 hidden groups, one train journey. Free, no login, a new puzzle every midnight.">
+<meta property="og:image" content="https://junctions.co.in/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Junctions: a daily word puzzle on a railway signboard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Junctions: the daily Indian word puzzle">
+<meta name="twitter:description" content="16 words, 4 hidden groups, one train journey. Free, no login, a new puzzle every midnight.">
+<meta name="twitter:image" content="https://junctions.co.in/og.png">
 <meta name="claude:search" content="Junctions is a daily Indian word-grouping puzzle styled like a railway station signboard. Sixteen ticket-shaped tiles hide four groups; each group solved couples a General, Sleeper, AC 3 Tier or First Class coach to a named daily train and moves it one station along a real Indian rail route, scored in kilometres. Players keep a daily streak, earn traveller titles and browse a journey log of past days. Similar to Connections and Krillion-style daily games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -279,7 +294,7 @@ en:{
  inARow:k=>k===1?"day in a row":"days in a row",
  lsum:s=>`${s.played} journey${s.played===1?"":"s"} · ${s.wins} reached the end · ${s.golden} Golden Ticket${s.golden===1?"":"s"} · best run ${s.best} day${s.best===1?"":"s"}`,
  goldOnTime:"🎫 Golden Ticket · on time",cont:"Continue",ofCoaches:k=>`${k} of 4 coaches`,ride:"Ride",notPlayed:"Not played",playedLater:" · played later",
- golden:"Golden Ticket",playJ:"Play Junctions",
+ golden:"Golden Ticket",playJ:"Play Junctions",beat:"Can you beat my run?",
  tGold:"Golden Ticket",tDone:"Journey complete",tJourney:"Journey ticket",tPlatform:"Platform ticket",trainAria:k=>`Your train: ${k} of 4 coaches coupled`,
  rtGold:s=>"Right on time to "+s+"!",rtLate:(s,m)=>`Reached ${s}, ${m} min late`,rtStop:s=>"Train stopped at "+s,
  rsLate:k=>`All four coaches coupled. ${k} red signal${k===1?"":"s"} held you up on the way.`,rsGold:"All four coaches coupled, not a single red signal.",rsLost:"Four red signals stopped the train. The missing coaches are shown above.",
@@ -315,7 +330,7 @@ hi:{
  inARow:k=>"दिन लगातार",
  lsum:s=>`${s.played} यात्राएँ · ${s.wins} मंज़िल तक · ${s.golden} गोल्डन टिकट · सबसे लंबी लगातार ${s.best} दिन`,
  goldOnTime:"🎫 गोल्डन टिकट · समय पर",cont:"जारी रखें",ofCoaches:k=>`4 में से ${k} डिब्बे`,ride:"सवार हों",notPlayed:"नहीं खेला",playedLater:" · बाद में खेला",
- golden:"गोल्डन टिकट",playJ:"Junctions खेलें",
+ golden:"गोल्डन टिकट",playJ:"Junctions खेलें",beat:"क्या आप मुझे हरा सकते हैं?",
  tGold:"गोल्डन टिकट",tDone:"यात्रा पूरी",tJourney:"यात्रा टिकट",tPlatform:"प्लेटफ़ॉर्म टिकट",trainAria:k=>`आपकी ट्रेन: 4 में से ${k} डिब्बे जुड़े`,
  rtGold:s=>s+" बिल्कुल समय पर!",rtLate:(s,m)=>`${s} पहुँचे, ${m} मिनट लेट`,rtStop:s=>"ट्रेन "+s+" पर रुकी",
  rsLate:k=>`चारों डिब्बे जुड़ गए। रास्ते में ${k} लाल सिग्नल ने रोका।`,rsGold:"चारों डिब्बे जुड़ गए, एक भी लाल सिग्नल नहीं।",rsLost:"चार लाल सिग्नल ने ट्रेन रोक दी। बचे हुए डिब्बे ऊपर दिखाए गए हैं।",
@@ -520,9 +535,9 @@ function renderLog(s){
 }
 
 const journeyLine=s=>s.guesses.map(g=>/^(\d)\1\1\1$/.test(g)?K[+g[0]][2]:"✖️").join("")||"✖️";
-function shareText(){
+function shareText(src){
   const gold=st.won&&st.miss===0;
-  return`Junctions #${num}${gold?" · 🎫 "+t("golden"):""}\n${journeyLine(st)}\n${fk(kmOf(st))} ${t("km")} · ${st.won?statusOf(st,puz(num)):t("stopped")}\n${SITE||t("playJ")}`;
+  return`Junctions #${num}${gold?" · 🎫 "+t("golden"):""}\n${journeyLine(st)}\n${fk(kmOf(st))} ${t("km")} · ${st.won?statusOf(st,puz(num)):t("stopped")}\n${t("beat")}\n${SITE?"https://"+SITE+"/?src="+src:t("playJ")}`;
 }
 function ticketHTML(){
   const p=puz(num),gold=st.won&&st.miss===0,W=72;
@@ -552,7 +567,7 @@ function renderRes(s){
   $("rstkT").textContent=today?t("stkToday",s.streak):t("stkPast");
   const gold=st.won&&st.miss===0;
   $("rrank").innerHTML=(gold?t("rankGold",s.golden):"")+t("rankKm",fk(s.km));
-  $("wa").href="https://wa.me/?text="+encodeURIComponent(shareText());
+  $("wa").href="https://wa.me/?text="+encodeURIComponent(shareText("wa"));
   const nx=puz(todayPlat+1)||locP(NEXT);
   $("tmrw").innerHTML=today
     ?(nx?`<small>${t("tmrw")} · ${esc(lvl(todayPlat+1))}</small><b>${esc(nx.t)}</b><span>${esc(nx.r[0])} → ${esc(nx.r[4])} · ${t("leavesIn")} <strong id="cd">--:--:--</strong></span>`:`<small>${t("tmrw")}</small><b>${t("soon")}</b><span>${t("nextIn")} <strong id="cd">--:--:--</strong></span>`)
@@ -606,7 +621,7 @@ addEventListener("pagehide",()=>{if(st&&!st.over&&st.guesses.length)ev(`quit/${n
 $("vote").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||st.vote)return;st.vote=b.dataset.v;ev(`vote/${num}/${st.vote}`);persist(true);render()});
 $("tmrw").addEventListener("click",e=>{if(e.target.id==="goToday")openP(todayPlat)});
 $("wa").addEventListener("click",()=>ev(`share/whatsapp${st.won&&!st.miss?"/golden":""}`));
-$("copy").addEventListener("click",async()=>{ev("share/copy");try{await navigator.clipboard.writeText(shareText());toast(t("copied"))}catch(e){toast(t("noCopy"))}});
+$("copy").addEventListener("click",async()=>{ev("share/copy");try{await navigator.clipboard.writeText(shareText("copy"));toast(t("copied"))}catch(e){toast(t("noCopy"))}});
 $("sign").addEventListener("click",()=>{signed&&uid?signOut():connect(true)});
 $("sign2").addEventListener("click",()=>connect(true));
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&sel.length===4)submit()});
@@ -622,6 +637,7 @@ setInterval(tick,1000);
 function decodeDays(j){const bin=atob(j.d),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes).split("").reverse().join(""))}
 async function loadDays(){const r=await fetch("days.json?d="+todayD().getTime(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const x=decodeDays(await r.json());P=x.days||[];NEXT=x.next||null}
 function late(){$("dt").textContent=fmt(todayPlat,{weekday:"short",day:"numeric",month:"short"});$("lvl").textContent=t("today");$("tname").textContent=t("todaysTrain");$("rname").textContent=t("late");$("km").textContent="";$("line").innerHTML="";$("play").style.display="none";$("grid").innerHTML='<p class="wait">'+esc(t("lateP"))+'</p>'}
+function srcPing(){if(!SITE||optedOut())return;let tag="";try{tag=(new URLSearchParams(location.search).get("src")||"").toLowerCase()}catch(e){}if(!/^[a-z0-9-]{1,20}$/.test(tag))return;const today=todayD().getTime(),seen=lget("junction-src");const list=seen?.d===today?seen.t:[];if(list.includes(tag))return;lset("junction-src",{d:today,t:list.concat(tag)});ev("src/"+tag);const first=+lget("junction-first")||0;if(!first||first===today)ev("src-new/"+tag)}
 function dailyPing(){if(!SITE||optedOut())return;const today=todayD().getTime();let first=+lget("junction-first")||0;if(!first){first=today;lset("junction-first",first)}if(lget("junction-ping")===today)return;lset("junction-ping",today);const k=Math.round((today-first)/864e5);ev("retention/"+(k===0?"day-0-new":k===1?"day-1":k===2?"day-2":k<7?"day-3-6":k<14?"day-7-13":k<30?"day-14-29":"day-30-plus"));ev("env/"+(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
   const now=new Date(),ua=navigator.userAgent||"";
   ev("when/hour-"+String(now.getHours()).padStart(2,"0"));ev("when/"+["sun","mon","tue","wed","thu","fri","sat"][now.getDay()]);
@@ -631,7 +647,7 @@ function dailyPing(){if(!SITE||optedOut())return;const today=todayD().getTime();
 const start=async d=>{$("grid").innerHTML='<p class="wait">'+esc(t("loading"))+'</p>';gcLoad();
   try{await loadDays()}catch(e){}
   if(!puz(todayPlat)){late();setTimeout(()=>start(d),60000);return}
-  $("play").style.display="";dailyPing();
+  $("play").style.display="";srcPing();dailyPing();
   const n=(d?.num>=1&&d.num<=todayPlat&&puz(d.num))?d.num:todayPlat;num=n;sel=[];st=res[n]||fresh(n);if(d?.sel)sel=d.sel.filter(w=>st.order.includes(w)).slice(0,4);render();if(signed)connect(false)};
 if(canSign)window.claude.use("db").then(x=>{signAvail=!!x;renderWho()}).catch(()=>{});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

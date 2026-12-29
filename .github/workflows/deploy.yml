@@ -47,7 +47,7 @@ jobs:
       - name: Build site
         run: |
           mkdir -p _site
-          cp index.html CNAME _site/
+          cp index.html CNAME og.png robots.txt sitemap.xml _site/
       - name: Release puzzles up to today
         env:
           BANK_KEY: ${{ secrets.BANK_KEY }}

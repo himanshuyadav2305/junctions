@@ -1,5 +1,11 @@
 # Junctions changelog
 
+## v1.3.0 — 1 Jan 2027
+- **Link previews:** sharing junctions.co.in on WhatsApp, LinkedIn or X now shows a title, a short description and a picture.
+- **Share invitation:** shared results end with "Can you beat my run?" (Hindi too) and a link to the game.
+- **Channel counts:** visits from shared links are counted anonymously by where they came from (WhatsApp or copied result), once a day, with new players counted separately. The analytics opt-out still applies.
+- **Search engines:** added sitemap.xml and robots.txt.
+
 ## v1.2.7 — 1 Jan 2027
 - **New Year fireworks:** finishing the 1 January puzzle, won or lost, sets off a short burst of fireworks. It doesn't block any buttons and is skipped when the device asks for reduced motion.
 
