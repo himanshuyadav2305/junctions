@@ -363,6 +363,18 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const dateOf=n=>{const d=new Date(startDay);d.setDate(d.getDate()+n-1);return d};
 const fmt=(n,o)=>dateOf(n).toLocaleDateString(t("loc"),o);
 const lvl=n=>t("lv")[dateOf(n).getDay()];
+function newYear(){const d=dateOf(num);if(d.getMonth()===0&&d.getDate()===1)fireworks()}
+function fireworks(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas");c.setAttribute("aria-hidden","true");c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";document.body.appendChild(c);
+  const x=c.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+  const cols=["#f7c600","#e07a1c","#2f8f52","#2f6cc8","#a8223a","#ffffff"],parts=[];
+  const burst=()=>{const cx=W*(.2+Math.random()*.6),cy=H*(.15+Math.random()*.35),col=cols[Math.random()*cols.length|0];
+    for(let i=0;i<46;i++){const a=Math.PI*2*i/46,v=2+Math.random()*3;parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col})}};
+  let f=0;const step=()=>{f++;if(f<150&&f%22===1)burst();x.clearRect(0,0,W,H);
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vx*=.97;p.vy=p.vy*.97+.06;p.x+=p.vx;p.y+=p.vy;p.l-=.011;
+      if(p.l<=0){parts.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.col;x.fillRect(p.x-2,p.y-2,4,4)}
+    if(f<150||parts.length)requestAnimationFrame(step);else c.remove()};
+  requestAnimationFrame(step)}
 const kmOf=s=>s.found.reduce((a,i)=>a+K[i][1],0);
 const lateOf=s=>s.miss*15; // each red signal holds the train 15 minutes
 const statusOf=(s,p)=>s.won?(s.miss?t("minLate",lateOf(s)):t("onTime")):s.found.length?t("stoppedAt",p.r[s.found.length]):t("didntLeave",p.r[0]);
@@ -560,13 +572,13 @@ function submit(){
   if(top===4){
     st.found.push(gs[0]);st.order=st.order.filter(w=>!sel.includes(w));sel=[];
     ev(`solved/${num}/${K[gs[0]][3]}/${st.found.length}`);
-    if(st.found.length===4){st.won=true;finish()}
+    if(st.found.length===4){st.won=true;finish();newYear()}
     else toast("",`<b>${K[gs[0]][3]}</b> ${t("coupled")} <span class="dots">${[0,1,2,3].map(i=>`<i class="${i<st.found.length?"on":""}"></i>`).join("")}</span>`);
     persist(true);render();
   }else{
     st.miss++;
     if(top===3)toast(t("close"));else toast(t("red"));
-    if(st.miss>=4){sel=[];finish();persist(true);setTimeout(render,400);return}
+    if(st.miss>=4){sel=[];finish();newYear();persist(true);setTimeout(render,400);return}
     persist(true);
     document.querySelectorAll(".tile.on").forEach(t=>{t.classList.remove("shake");void t.offsetWidth;t.classList.add("shake")});
     lamps();renderRoute();

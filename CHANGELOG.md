@@ -1,5 +1,8 @@
 # Junctions changelog
 
+## v1.2.7 — 1 Jan 2027
+- **New Year fireworks:** finishing the 1 January puzzle, won or lost, sets off a short burst of fireworks. It doesn't block any buttons and is skipped when the device asks for reduced motion.
+
 ## v1.2.6 — 28 Dec 2026
 - **Long station names wrap** onto two lines instead of overlapping the next station (for example "Chennai Central").
 
